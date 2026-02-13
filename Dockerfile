@@ -1,19 +1,33 @@
-# Use official Node.js runtime as base image
-FROM node:18-alpine
+# Build stage
+FROM node:18-alpine AS builder
 
-# Set working directory
 WORKDIR /app
 
 # Copy package files
 COPY package*.json ./
 
-# Install dependencies (if any)
-RUN npm install --production || true
+# Install ALL dependencies (including devDependencies for build)
+RUN npm install
 
-# Copy all application files including Assets folder
+# Copy source code
 COPY . .
 
-# Expose port (Cloud Run will override this with PORT env var)
+# Build the app with Vite
+RUN npm run build
+
+# Production stage
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Copy built files from builder
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/Assets ./Assets
+COPY --from=builder /app/manifest.json ./manifest.json
+COPY --from=builder /app/sw.js ./sw.js
+COPY --from=builder /app/server.cjs ./server.cjs
+
+# Expose port
 EXPOSE 8080
 
 # Start the server

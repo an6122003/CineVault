@@ -34,6 +34,11 @@ const server = http.createServer((req, res) => {
 
         // 2. Specialized root/SPA handling
         if (safePath === '/' || safePath === '/index.html') {
+            // Check dist folder first (for production build)
+            const distIndex = path.join(__dirname, 'dist', 'index.html');
+            if (fs.existsSync(distIndex)) return { path: distIndex, ext: '.html' };
+
+            // Fallback to root
             const p1 = path.join(__dirname, 'index.html');
             if (fs.existsSync(p1)) return { path: p1, ext: '.html' };
             const p2 = path.join(process.cwd(), 'index.html');
@@ -45,7 +50,18 @@ const server = http.createServer((req, res) => {
         if (segments.length === 0) return null;
 
         // 4. Define possible root directories to search in
-        const possibleRoots = [
+        // For Assets, sw.js, manifest.json: check root first
+        // For built files (.js, .css): check dist first
+        const isAsset = segments[0] === 'Assets' || safePath.includes('sw.js') || safePath.includes('manifest.json');
+
+        const possibleRoots = isAsset ? [
+            __dirname,
+            process.cwd(),
+            path.join(__dirname, 'dist'),
+            path.join(__dirname, 'public'),
+            path.join(process.cwd(), 'public')
+        ] : [
+            path.join(__dirname, 'dist'),
             __dirname,
             process.cwd(),
             path.join(__dirname, 'public'),
@@ -166,6 +182,7 @@ const server = http.createServer((req, res) => {
         const ext = path.extname(req.url.split('?')[0]).toLowerCase();
         if (!ext) {
             const possibleIndices = [
+                path.join(__dirname, 'dist', 'index.html'),
                 path.join(__dirname, 'index.html'),
                 path.join(process.cwd(), 'index.html'),
                 path.join(__dirname, 'public', 'index.html')
