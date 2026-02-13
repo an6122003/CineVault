@@ -1,0 +1,29 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gold_grad" x1="256" y1="180" x2="256" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F3D360"/>
+      <stop offset="1" stop-color="#B8860B"/>
+    </linearGradient>
+    <filter id="glow_v2" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+  
+  <!-- Jar Body with gold accents -->
+  <path d="M190 220C190 205 205 190 220 190H292C307 190 322 205 322 220V380C322 410 295 440 256 440C217 440 190 410 190 380V220Z" fill="#121212" stroke="url(#gold_grad)" stroke-width="12"/>
+  <path d="M185 200H327V215H185V200Z" fill="url(#gold_grad)"/>
+  <path d="M195 185H317V200H195V185Z" fill="url(#gold_grad)" opacity="0.7"/>
+  
+  <!-- Stylized Film Strips -->
+  <path d="M225 190C225 140 160 120 130 160" stroke="url(#gold_grad)" stroke-width="10" stroke-linecap="round" filter="url(#glow_v2)"/>
+  <path d="M256 190C256 100 340 100 370 150" stroke="url(#gold_grad)" stroke-width="10" stroke-linecap="round" filter="url(#glow_v2)"/>
+  <path d="M287 190C287 130 380 160 400 110" stroke="url(#gold_grad)" stroke-width="10" stroke-linecap="round" filter="url(#glow_v2)"/>
+  
+  <!-- Film Details inside Jar -->
+  <circle cx="230" cy="280" r="18" fill="none" stroke="url(#gold_grad)" stroke-width="3" opacity="0.6"/>
+  <circle cx="282" cy="330" r="15" fill="none" stroke="url(#gold_grad)" stroke-width="3" opacity="0.4"/>
+  
+  <!-- Text Simulation -->
+  <text x="256" y="500" text-anchor="middle" fill="#F3D360" font-family="Arial Black, sans-serif" font-size="64" font-weight="900" style="letter-spacing: -2px;">LỌ PHIM</text>
+</svg>

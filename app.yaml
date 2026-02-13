@@ -1,0 +1,21 @@
+service: lophim
+runtime: nodejs18
+
+# This ensures all files including Assets are deployed
+handlers:
+  - url: /.*
+    script: auto
+    secure: always
+
+# Include all files by default
+skip_files:
+  - ^(.*/)?#.*#$
+  - ^(.*/)?.*~$
+  - ^(.*/)?.*\.py[co]$
+  - ^(.*/)?.*/RCS/.*$
+  - ^(.*/)?\..*$
+  - ^(.*/)?node_modules/.*$
+
+# Explicitly include Assets
+includes:
+  - Assets/.*

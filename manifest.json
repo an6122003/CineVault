@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "Lọ Phim Streaming",
+  "short_name": "Lọ Phim",
+  "description": "Watch high-quality movies and series in a deep dark aesthetic interface. Phim hay vãi lọ!",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/Assets/logo-no-text.webp",
+      "type": "image/webp",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/Assets/logo-no-text.webp",
+      "type": "image/webp",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ]
+}
