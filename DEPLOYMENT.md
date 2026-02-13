@@ -1,81 +1,81 @@
-# Cloud Run Deployment Guide
+# LoPhim Cloud Run Deployment Guide
 
-## Problem
-The `Assets` folder was not being included in Cloud Run deployments, causing 404 errors for logo images.
+## ✅ Good News: Google Artifact Registry (GAR) is FREE!
+- **Free Tier**: 0.5 GB storage (more than enough for your Docker images)
+- **Cost**: $0.10/GB after free tier
+- Your small app will stay well within the free tier
 
-## Solution
-Added proper Docker configuration to ensure all files are included.
+## 🚀 Deployment Options
 
-## Files Added/Modified
-1. **Dockerfile** - Explicitly copies all files including Assets folder
-2. **.dockerignore** - Ensures Assets folder is NOT ignored
-3. **app.yaml** - Cloud Run configuration (optional)
-4. **server.js** - Added diagnostic logging for debugging
+### Option 1: Deploy via Cloud Shell (Recommended - Easiest)
 
-## Deployment Steps
+1. Go to [Google Cloud Console](https://console.cloud.google.com)
+2. Click the **Cloud Shell** icon (terminal icon in top right)
+3. Clone your repo:
+   ```bash
+   git clone https://github.com/an6122003/LoPhim.git
+   cd LoPhim
+   ```
+4. Run the deployment script:
+   ```bash
+   chmod +x deploy-cloudrun.sh
+   ./deploy-cloudrun.sh
+   ```
 
-### Option 1: Deploy from Local (Recommended for Testing)
+### Option 2: Deploy via Cloud Console UI
 
-```bash
-# 1. Build the Docker image locally
-docker build -t lophim .
+1. Go to [Cloud Run Console](https://console.cloud.google.com/run)
+2. Click on your service: **copy-of-lophim**
+3. Click **EDIT & DEPLOY NEW REVISION**
+4. Under **Source**:
+   - Select **Deploy from source repository**
+   - Connect to: `https://github.com/an6122003/LoPhim`
+   - Branch: `main`
+   - Build Type: **Dockerfile**
+5. Click **DEPLOY**
 
-# 2. Test locally to verify Assets are included
-docker run -p 8080:8080 lophim
+### Option 3: Deploy from Local (If you install gcloud CLI)
 
-# 3. Open browser to http://localhost:8080/Assets/logo.webp
-# You should see the logo image
+1. Install [Google Cloud SDK](https://cloud.google.com/sdk/docs/install)
+2. Run:
+   ```bash
+   cd "c:\Users\an612\Coding Projects\LoPhimMovieAppV2"
+   gcloud config set project gen-lang-client-0324797883
+   gcloud run deploy copy-of-lophim --source . --region us-west1 --allow-unauthenticated
+   ```
 
-# 4. If it works locally, deploy to Cloud Run
-gcloud run deploy lophim \
-  --source . \
-  --region asia-southeast1 \
-  --allow-unauthenticated \
-  --platform managed
-```
+## 📋 Your Existing Instance Details
 
-### Option 2: Deploy from GitHub (If using CI/CD)
+- **Project ID**: `gen-lang-client-0324797883`
+- **Service Name**: `copy-of-lophim`
+- **Region**: `us-west1`
+- **URL**: https://copy-of-lophim-992048344876.us-west1.run.app
 
-If you're deploying from GitHub, make sure:
-1. All files (including Dockerfile and Assets folder) are committed
-2. Your Cloud Run service is configured to build from the Dockerfile
+## ✅ After Deployment - Verify Assets Work
 
-```bash
-# Commit all changes
-git add Dockerfile .dockerignore app.yaml server.js Assets/
-git commit -m "Fix: Include Assets folder in Cloud Run deployment"
-git push
-```
+Test these URLs:
+- https://copy-of-lophim-992048344876.us-west1.run.app/Assets/logo.webp
+- https://copy-of-lophim-992048344876.us-west1.run.app/Assets/logo-no-text.webp
 
-### Option 3: Manual Cloud Run Deployment
+Both should now display the logo images!
 
-1. Go to Google Cloud Console
-2. Navigate to Cloud Run
-3. Click your service (lophim)
-4. Click "EDIT & DEPLOY NEW REVISION"
-5. Under "Container" section, make sure it's using the Dockerfile
-6. Deploy
+## 🔍 Check Deployment Logs
 
-## Verification
+If something goes wrong, check logs:
+1. Go to [Cloud Run Console](https://console.cloud.google.com/run)
+2. Click **copy-of-lophim**
+3. Click **LOGS** tab
+4. Look for "=== ASSETS REQUEST DEBUG ===" messages
 
-After deployment, check:
-1. https://lophim.online/Assets/logo.webp - Should show the logo
-2. https://lophim.online/Assets/logo-no-text.webp - Should show the logo without text
+## 📝 What Changed
 
-## Debugging
+The new `Dockerfile` ensures:
+- ✅ Assets folder is included in the build
+- ✅ All files are copied to `/app` directory
+- ✅ Server runs with proper working directory
 
-If it still doesn't work, check Cloud Run logs:
-```bash
-gcloud logs read --service=lophim --limit=50
-```
+## 💰 Cost Estimate
 
-Look for the "=== ASSETS REQUEST DEBUG ===" section which will show:
-- Where the server is looking for files
-- Whether the Assets folder exists
-- What files are in the Assets folder
-
-## Common Issues
-
-1. **Assets folder not in Git** - Make sure `git status` shows Assets folder
-2. **Wrong working directory** - The Dockerfile sets WORKDIR to /app
-3. **Case sensitivity** - Linux is case-sensitive, use exact case: `Assets` not `assets`
+- **Cloud Run**: Free tier (2M requests/month)
+- **Artifact Registry**: Free tier (0.5 GB storage)
+- **Total**: $0/month for your usage level! 🎉
