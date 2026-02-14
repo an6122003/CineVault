@@ -57,10 +57,10 @@ This guide will help you set up automated deployment from GitHub to Cloud Run us
    - ✓ Docker is running
    - ✓ Build successful
    - ✓ Container started
-   - ✓ logo.webp is accessible
    - ✓ logo-no-text.webp is accessible
+   - ✓ icon.ico is accessible
 
-4. Test in browser: http://localhost:8080/Assets/logo.webp
+4. Test in browser: http://localhost:8080/Assets/logo-no-text.webp
 
 5. Stop the test container:
    ```bash
@@ -167,8 +167,8 @@ The deployment will start automatically!
 After deployment completes, test these URLs:
 
 - ✅ Main app: https://copy-of-lophim-992048344876.us-west1.run.app
-- ✅ Logo: https://copy-of-lophim-992048344876.us-west1.run.app/Assets/logo.webp
-- ✅ Logo (no text): https://copy-of-lophim-992048344876.us-west1.run.app/Assets/logo-no-text.webp
+- ✅ Logo: https://copy-of-lophim-992048344876.us-west1.run.app/Assets/logo-no-text.webp
+- ✅ Icon: https://copy-of-lophim-992048344876.us-west1.run.app/Assets/icon.ico
 
 ---
 

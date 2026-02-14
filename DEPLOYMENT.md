@@ -54,10 +54,10 @@
 ## ✅ After Deployment - Verify Assets Work
 
 Test these URLs:
-- https://copy-of-lophim-992048344876.us-west1.run.app/Assets/logo.webp
 - https://copy-of-lophim-992048344876.us-west1.run.app/Assets/logo-no-text.webp
+- https://copy-of-lophim-992048344876.us-west1.run.app/Assets/icon.ico
 
-Both should now display the logo images!
+Both should now display correctly!
 
 ## 🔍 Check Deployment Logs
 

@@ -63,7 +63,7 @@ set CURL_EXE=C:\Windows\System32\curl.exe
 set FINDSTR_EXE=C:\Windows\System32\findstr.exe
 
 echo Testing: http://127.0.0.1:8080/Assets/logo-no-text.webp
-!CURL_EXE! -I -s http://127.0.0.1:8080/Assets/logo-no-text.webp | !FINDSTR_EXE! "HTTP/1.1 200"
+"%CURL_EXE%" -I -s http://127.0.0.1:8080/Assets/logo-no-text.webp | "%FINDSTR_EXE%" "HTTP/1.1 200"
 if !ERRORLEVEL! EQU 0 (
     echo ✓ logo-no-text.webp is accessible!
 ) else (
@@ -73,7 +73,7 @@ if !ERRORLEVEL! EQU 0 (
 
 echo.
 echo Testing: http://127.0.0.1:8080/Assets/icon.ico
-!CURL_EXE! -I -s http://127.0.0.1:8080/Assets/icon.ico | !FINDSTR_EXE! "HTTP/1.1 200"
+"%CURL_EXE%" -I -s http://127.0.0.1:8080/Assets/icon.ico | "%FINDSTR_EXE%" "HTTP/1.1 200"
 if !ERRORLEVEL! EQU 0 (
     echo ✓ icon.ico is accessible!
 ) else (

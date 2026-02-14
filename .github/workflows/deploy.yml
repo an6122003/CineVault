@@ -74,5 +74,5 @@ jobs:
           echo "🚀 Deployment successful!"
           echo "🌐 URL: https://copy-of-lophim-992048344876.us-west1.run.app"
           echo "✅ Test Assets:"
-          echo "   https://copy-of-lophim-992048344876.us-west1.run.app/Assets/logo.webp"
           echo "   https://copy-of-lophim-992048344876.us-west1.run.app/Assets/logo-no-text.webp"
+          echo "   https://copy-of-lophim-992048344876.us-west1.run.app/Assets/icon.ico"

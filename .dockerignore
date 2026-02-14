@@ -9,6 +9,7 @@ node_modules/
 .agent/
 
 # Ignore build artifacts that aren't needed
+dist/
 *.log
 npm-debug.log*
 
