@@ -238,7 +238,7 @@ const Login: React.FC = () => {
         <div className="mb-8 relative group">
           <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full group-hover:bg-primary/30 transition-all duration-1000" />
           <div className="w-32 h-32 md:w-48 md:h-48 relative z-10 flex items-center justify-center animate-pulse">
-             <img src="/Assets/logo.webp" alt="Logo" className="w-full h-full object-contain drop-shadow-[0_0_30px_rgba(243,211,96,0.3)]" />
+             <img src="/Assets/logo-no-text.webp" alt="Logo" className="w-full h-full object-contain drop-shadow-[0_0_30px_rgba(243,211,96,0.3)]" />
           </div>
         </div>
 

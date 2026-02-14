@@ -34,13 +34,13 @@ const AppRoutes = () => {
   useEffect(() => {
     // 1. Handle PWA launch cleanup
     if (!checkedPwaRef.current) {
-        checkedPwaRef.current = true;
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('source') === 'pwa') {
-           if (location.pathname === '/search') {
-              navigate('/', { replace: true });
-           }
+      checkedPwaRef.current = true;
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('source') === 'pwa') {
+        if (location.pathname === '/search') {
+          navigate('/', { replace: true });
         }
+      }
     }
 
     // 2. Handle Supabase Auth Redirects (Password Recovery & Invites)
@@ -49,15 +49,15 @@ const AppRoutes = () => {
         navigate('/update-password');
       }
       if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
-         if (window.location.href.includes('type=invite') || window.location.hash.includes('type=invite')) {
-             navigate('/update-password');
-         }
+        if (window.location.href.includes('type=invite') || window.location.hash.includes('type=invite')) {
+          navigate('/update-password');
+        }
       }
     });
-    
+
     // Fallback: Check URL immediately
     if (window.location.href.includes('type=invite') || window.location.hash.includes('type=invite')) {
-         navigate('/update-password');
+      navigate('/update-password');
     }
 
     return () => {
@@ -68,18 +68,18 @@ const AppRoutes = () => {
   // 3. Check Terms Acceptance on Route Change
   useEffect(() => {
     const checkTerms = () => {
-        // Do not show terms on public auth pages
-        if (['/login', '/update-password', '/about'].includes(location.pathname)) {
-            setShowTerms(false);
-            return;
-        }
+      // Do not show terms on public auth pages
+      if (['/login', '/update-password', '/about'].includes(location.pathname)) {
+        setShowTerms(false);
+        return;
+      }
 
-        const user = storageService.getUser();
-        if (user && !storageService.hasAcceptedTerms()) {
-            setShowTerms(true);
-        }
+      const user = storageService.getUser();
+      if (user && !storageService.hasAcceptedTerms()) {
+        setShowTerms(true);
+      }
     };
-    
+
     // Short delay to allow storage to update during login transitions
     const timer = setTimeout(checkTerms, 500);
     return () => clearTimeout(timer);
@@ -91,7 +91,7 @@ const AppRoutes = () => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#121212] relative text-white font-sans selection:bg-primary selection:text-black">
+    <div className="w-full min-h-screen bg-[#0a0a0a] relative text-white font-sans selection:bg-primary selection:text-black">
       {showTerms && <TermsModal onAccept={handleAcceptTerms} />}
       <Routes>
         {/* Public Routes */}
@@ -129,7 +129,7 @@ const App: React.FC = () => {
     }, 2500);
 
     return () => {
-        clearTimeout(timer);
+      clearTimeout(timer);
     };
   }, []);
 
