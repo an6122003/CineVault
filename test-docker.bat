@@ -50,15 +50,6 @@ echo.
 
 echo Testing Assets folder...
 echo.
-echo Testing: http://localhost:8080/Assets/logo.webp
-curl -I http://localhost:8080/Assets/logo.webp 2>nul | findstr "200"
-if %ERRORLEVEL% EQU 0 (
-    echo ✓ logo.webp is accessible!
-) else (
-    echo ❌ logo.webp failed
-)
-
-echo.
 echo Testing: http://localhost:8080/Assets/logo-no-text.webp
 curl -I http://localhost:8080/Assets/logo-no-text.webp 2>nul | findstr "200"
 if %ERRORLEVEL% EQU 0 (
@@ -68,12 +59,21 @@ if %ERRORLEVEL% EQU 0 (
 )
 
 echo.
+echo Testing: http://localhost:8080/Assets/icon.ico
+curl -I http://localhost:8080/Assets/icon.ico 2>nul | findstr "200"
+if %ERRORLEVEL% EQU 0 (
+    echo ✓ icon.ico is accessible!
+) else (
+    echo ❌ icon.ico failed
+)
+
+echo.
 echo ================================
 echo Test complete!
 echo.
 echo Open your browser to test:
 echo   http://localhost:8080
-echo   http://localhost:8080/Assets/logo.webp
+echo   http://localhost:8080/Assets/logo-no-text.webp
 echo.
 echo To stop the container:
 echo   docker stop lophim-test-container

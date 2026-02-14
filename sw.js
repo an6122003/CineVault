@@ -3,8 +3,7 @@ const urlsToCache = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/Assets/logo-no-text.webp',
-  '/Assets/logo.webp'
+  '/Assets/logo-no-text.webp'
 ];
 
 // Install SW
