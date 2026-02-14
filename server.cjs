@@ -21,6 +21,7 @@ const mimeTypes = {
 };
 
 const server = http.createServer((req, res) => {
+    // Health check
     if (req.url === '/health' || req.url === '/healthz') {
         res.writeHead(200);
         res.end('OK');
@@ -29,61 +30,39 @@ const server = http.createServer((req, res) => {
 
     // --- Multi-Root Robust File Resolver ---
     const resolveFile = (urlPath) => {
-        // 1. Clean and normalize the URL path
         const safePath = decodeURI(urlPath.split('?')[0]);
+        const segments = safePath.split(/[\/\\]/).filter(Boolean);
 
-        // 2. Specialized root/SPA handling
-        if (safePath === '/' || safePath === '/index.html') {
-            // Check dist folder first (for production build)
+        // 1. SPA/Root handling: ALWAYS prefer dist/index.html
+        if (safePath === '/' || safePath === '/index.html' || segments.length === 0) {
             const distIndex = path.join(__dirname, 'dist', 'index.html');
             if (fs.existsSync(distIndex)) return { path: distIndex, ext: '.html' };
-
-            // Fallback to root
-            const p1 = path.join(__dirname, 'index.html');
-            if (fs.existsSync(p1)) return { path: p1, ext: '.html' };
-            const p2 = path.join(process.cwd(), 'index.html');
-            if (fs.existsSync(p2)) return { path: p2, ext: '.html' };
+            const rootIndex = path.join(__dirname, 'index.html');
+            if (fs.existsSync(rootIndex)) return { path: rootIndex, ext: '.html' };
         }
 
-        // 3. Clean segments for traversal
-        const segments = safePath.split(/[\/\\]/).filter(Boolean);
-        if (segments.length === 0) return null;
-
-        // 4. Define possible root directories to search in
-        // For Assets, sw.js, manifest.json: check root first
-        // For built files (.js, .css): check dist first
-        const isAsset = segments[0] === 'Assets' || safePath.includes('sw.js') || safePath.includes('manifest.json');
-
-        const possibleRoots = isAsset ? [
-            __dirname,
-            process.cwd(),
-            path.join(__dirname, 'dist'),
-            path.join(__dirname, 'public'),
-            path.join(process.cwd(), 'public')
-        ] : [
+        // 2. Define search order: Try dist/ first, then root/
+        const possibleRoots = [
             path.join(__dirname, 'dist'),
             __dirname,
-            process.cwd(),
-            path.join(__dirname, 'public'),
-            path.join(process.cwd(), 'public')
+            process.cwd()
         ];
 
-        // STRATEGY A: Direct Path Match (Fast & Standard)
+        // STRATEGY A: Direct Match
         for (const root of possibleRoots) {
             try {
                 if (!fs.existsSync(root)) continue;
-                const directPath = path.join(root, ...segments);
+                const directPath = segments.length > 0 ? path.join(root, ...segments) : root;
                 if (fs.existsSync(directPath) && fs.lstatSync(directPath).isFile()) {
                     return { path: directPath, ext: path.extname(directPath).toLowerCase() };
                 }
             } catch (e) { continue; }
         }
 
-        // STRATEGY B: Case-Insensitive & Asset Fallback (Robust)
+        // STRATEGY B: Case-Insensitive Fallback
         for (const root of possibleRoots) {
             try {
                 if (!fs.existsSync(root) || !fs.lstatSync(root).isDirectory()) continue;
-
                 let currentPath = root;
                 let success = true;
 
@@ -92,22 +71,17 @@ const server = http.createServer((req, res) => {
                     const files = fs.readdirSync(currentPath);
                     let match = files.find(f => f.toLowerCase() === part);
 
-                    // Last-segment fallback: try different common image extensions
                     if (!match && i === segments.length - 1) {
                         const nameOnly = path.basename(segments[i], path.extname(segments[i])).toLowerCase();
                         match = files.find(f => {
                             const fExt = path.extname(f).toLowerCase();
-                            const fBase = path.basename(f, fExt).toLowerCase();
-                            return fBase === nameOnly && ['.webp', '.svg', '.png', '.jpg', '.ico'].includes(fExt);
+                            return path.basename(f, fExt).toLowerCase() === nameOnly &&
+                                ['.webp', '.svg', '.png', '.jpg', '.ico'].includes(fExt);
                         });
                     }
 
-                    if (match) {
-                        currentPath = path.join(currentPath, match);
-                    } else {
-                        success = false;
-                        break;
-                    }
+                    if (match) currentPath = path.join(currentPath, match);
+                    else { success = false; break; }
                 }
 
                 if (success && fs.existsSync(currentPath) && fs.lstatSync(currentPath).isFile()) {
@@ -115,41 +89,10 @@ const server = http.createServer((req, res) => {
                 }
             } catch (e) { continue; }
         }
-
         return null;
     };
 
     const resolved = resolveFile(req.url);
-
-    // Diagnostic logging for Assets requests
-    if (req.url.includes('Assets') || req.url.includes('assets')) {
-        console.log('=== ASSETS REQUEST DEBUG ===');
-        console.log('Requested URL:', req.url);
-        console.log('Resolved:', resolved ? resolved.path : 'NULL');
-        console.log('__dirname:', __dirname);
-        console.log('process.cwd():', process.cwd());
-
-        // Check if Assets folder exists
-        const assetsPaths = [
-            path.join(__dirname, 'Assets'),
-            path.join(process.cwd(), 'Assets'),
-            path.join(__dirname, 'public', 'Assets'),
-            path.join(process.cwd(), 'public', 'Assets')
-        ];
-        console.log('Checking Assets folder existence:');
-        assetsPaths.forEach(p => {
-            console.log(`  ${p}: ${fs.existsSync(p) ? 'EXISTS' : 'NOT FOUND'}`);
-            if (fs.existsSync(p)) {
-                try {
-                    const files = fs.readdirSync(p);
-                    console.log(`    Files: ${files.join(', ')}`);
-                } catch (e) {
-                    console.log(`    Error reading dir: ${e.message}`);
-                }
-            }
-        });
-        console.log('=========================');
-    }
 
     if (resolved) {
         fs.readFile(resolved.path, (error, content) => {
@@ -184,8 +127,7 @@ const server = http.createServer((req, res) => {
             const possibleIndices = [
                 path.join(__dirname, 'dist', 'index.html'),
                 path.join(__dirname, 'index.html'),
-                path.join(process.cwd(), 'index.html'),
-                path.join(__dirname, 'public', 'index.html')
+                path.join(process.cwd(), 'index.html')
             ];
             const indexPath = possibleIndices.find(p => fs.existsSync(p));
 
