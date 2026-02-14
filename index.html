@@ -1,98 +1,162 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#121212" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Lọ Phim" />
-    <meta name="description" content="Lọ Phim - Xem phim chất lượng cao với giao diện Lọ Phim đặc trưng. Phim hay vãi lọ!" />
-    
-    <title>Lọ Phim - Phim Hay Vãi Lọ</title>
-    <link rel="manifest" href="/manifest.json" />
-    <link rel="icon" type="image/webp" href="/Assets/logo-no-text.webp" />
-    <link rel="apple-touch-icon" href="/Assets/logo-no-text.webp" />
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              background: '#121212',
-              surface: '#1E1E1E',
-              primary: '#F3D360',
-              secondary: '#A1A1AA',
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a1a1a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lọ Phim" />
+  <meta name="description"
+    content="Lọ Phim - Xem phim chất lượng cao với giao diện Lọ Phim đặc trưng. Phim hay vãi lọ!" />
+
+  <title>Lọ Phim - Phim Hay Vãi Lọ</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/x-icon" href="/Assets/icon.ico" />
+  <link rel="shortcut icon" type="image/x-icon" href="/Assets/icon.ico" />
+  <link rel="apple-touch-icon" href="/Assets/logo-no-text.webp" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            background: '#0a0a0a',
+            surface: '#1a1a1a',
+            'surface-light': '#252525',
+            primary: '#FFD700',
+            'primary-dark': '#E6C200',
+            'primary-light': '#FFE44D',
+            secondary: '#A1A1AA',
+            accent: '#FF6B6B',
+            'accent-blue': '#4A9EFF',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          backgroundImage: {
+            'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+            'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
+            'shimmer': 'linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.1), transparent)',
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'float': 'float 3s ease-in-out infinite',
+            'loading-bar': 'loadingBar 1.5s infinite linear',
+            'shimmer': 'shimmer 2s infinite',
+            'glow': 'glow 2s ease-in-out infinite',
+            'bounce-slow': 'bounce 3s infinite',
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0', transform: 'translateY(10px) scale(0.98)' },
+              '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
             },
-            fontFamily: {
-              sans: ['Inter', 'sans-serif'],
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' },
             },
-            animation: {
-              'fade-in': 'fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-              'float': 'float 3s ease-in-out infinite',
-              'loading-bar': 'loadingBar 1.5s infinite linear',
+            loadingBar: {
+              '0%': { transform: 'translateX(-150%)' },
+              '100%': { transform: 'translateX(350%)' },
             },
-            keyframes: {
-              fadeIn: {
-                '0%': { opacity: '0', transform: 'translateY(10px) scale(0.98)' },
-                '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
-              },
-              float: {
-                '0%, 100%': { transform: 'translateY(0)' },
-                '50%': { transform: 'translateY(-10px)' },
-              },
-              loadingBar: {
-                '0%': { transform: 'translateX(-150%)' },
-                '100%': { transform: 'translateX(350%)' },
-              }
+            shimmer: {
+              '0%': { transform: 'translateX(-100%)' },
+              '100%': { transform: 'translateX(100%)' },
+            },
+            glow: {
+              '0%, 100%': { opacity: '0.5', filter: 'blur(20px)' },
+              '50%': { opacity: '0.8', filter: 'blur(30px)' },
             }
           }
         }
       }
-    </script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-      html { background-color: #121212; scroll-behavior: smooth; height: 100%; }
-      body { 
-        min-height: 100vh; 
-        min-height: 100dvh; 
-        width: 100%; 
-        color: white; 
-        background-color: #121212; 
-        -webkit-tap-highlight-color: transparent; 
-        overflow-y: auto; 
-        overflow-x: hidden; 
-        overscroll-behavior-y: none; /* Prevents pull-to-refresh reload on mobile */
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    html {
+      background-color: #0a0a0a;
+      scroll-behavior: smooth;
+      height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      color: white;
+      background-color: #0a0a0a;
+      -webkit-tap-highlight-color: transparent;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+      /* Prevents pull-to-refresh reload on mobile */
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Optimize rendering */
+    * {
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Extremely compact slider for mobile */
+    input[type=range] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      background: transparent;
+      cursor: pointer;
+      height: 16px;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 8px;
+      width: 8px;
+      border-radius: 50%;
+      background: #FFD700;
+      cursor: pointer;
+      margin-top: -3px;
+      border: 1px solid #0a0a0a;
+      box-shadow: 0 0 3px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (min-width: 768px) {
+      input[type=range]::-webkit-slider-thumb {
+        height: 16px;
+        width: 16px;
+        margin-top: -6px;
+        border: 2px solid #0a0a0a;
       }
-      .no-scrollbar::-webkit-scrollbar { display: none; }
-      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-      
-      /* Optimize rendering */
-      * { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
-      
-      /* Extremely compact slider for mobile */
-      input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; cursor: pointer; height: 16px; }
-      input[type=range]::-webkit-slider-thumb { 
-        -webkit-appearance: none; 
-        height: 8px; 
-        width: 8px; 
-        border-radius: 50%; 
-        background: #F3D360; 
-        cursor: pointer; 
-        margin-top: -3px; 
-        border: 1px solid #121212; 
-        box-shadow: 0 0 3px rgba(0,0,0,0.5); 
+    }
+
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 1px;
+    }
+
+    @media (min-width: 768px) {
+      input[type=range]::-webkit-slider-runnable-track {
+        height: 4px;
       }
-      @media (min-width: 768px) { 
-        input[type=range]::-webkit-slider-thumb { height: 16px; width: 16px; margin-top: -6px; border: 2px solid #121212; } 
-      }
-      input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 2px; background: rgba(255,255,255,0.1); border-radius: 1px; }
-      @media (min-width: 768px) { 
-        input[type=range]::-webkit-slider-runnable-track { height: 4px; } 
-      }
-    </style>
+    }
+  </style>
   <script type="importmap">
 {
   "imports": {
@@ -107,11 +171,13 @@
   }
 }
 </script>
-<script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
-<link rel="stylesheet" href="/index.css">
+  <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
+  <link rel="stylesheet" href="/index.css">
 </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/index.tsx"></script>
-  </body>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+
 </html>

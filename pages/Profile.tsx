@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { LogOut, User, Clock, Film, List, Settings as SettingsIcon, Plus, ChevronLeft, Trash2, Cloud, RefreshCw, AlertCircle, Heart, Key } from 'lucide-react';
+import { LogOut, Clock, Film, List, Settings as SettingsIcon, Plus, ChevronLeft, ChevronRight, Trash2, Cloud, RefreshCw, AlertCircle, Heart, Key, Download, Bookmark, History, Star, HelpCircle, Bell, User, CheckCircle2, X } from 'lucide-react';
 import { storageService, UserProfile, UserPreferences } from '../services/storageService';
 import { t } from '../services/i18n';
 import { movieService, getImageUrl, CATEGORIES } from '../services/movieService';
@@ -8,8 +8,10 @@ import { WatchHistoryItem, MovieBase, Playlist } from '../types';
 import Navigation from '../components/Navigation';
 import ContinueWatchingCard from '../components/ContinueWatchingCard';
 import MovieCard from '../components/MovieCard';
-import MovieRow from '../components/MovieRow';
 import Footer from '../components/Footer';
+
+// Sub-view type for the menu
+type SubView = null | 'watchlist' | 'history' | 'downloads' | 'ratings' | 'notifications' | 'help' | 'playlists' | 'playlist-detail';
 
 const Profile: React.FC = () => {
   const navigate = useNavigate();
@@ -19,13 +21,11 @@ const Profile: React.FC = () => {
   const [watchList, setWatchList] = useState<MovieBase[]>([]);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const [preferences, setPreferences] = useState<UserPreferences>({ likedGenres: [] });
-  
-  const [activeTab, setActiveTab] = useState<'list' | 'playlists' | 'interests'>('list');
-  const [suggestionConfig, setSuggestionConfig] = useState<{title: string, fetcher: any} | null>(null);
-
+  const [recommendedMovies, setRecommendedMovies] = useState<MovieBase[]>([]);
+  const [subView, setSubView] = useState<SubView>(null);
+  const [selectedPlaylist, setSelectedPlaylist] = useState<Playlist | null>(null);
   const [showCreatePlaylist, setShowCreatePlaylist] = useState(false);
   const [newPlaylistName, setNewPlaylistName] = useState('');
-  const [viewingPlaylist, setViewingPlaylist] = useState<Playlist | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
 
   useEffect(() => {
@@ -35,32 +35,20 @@ const Profile: React.FC = () => {
       return;
     }
     setUser(currentUser);
-    
+    loadData();
+  }, [navigate, location]);
+
+  const loadData = () => {
     const hist = storageService.getRecentHistory();
     setHistory(hist);
     setWatchList(storageService.getWatchList());
     setPlaylists(storageService.getPlaylists());
     setPreferences(storageService.getPreferences());
 
-    if (hist.length > 0) {
-       const lastMovieSlug = hist[0].movie.slug;
-       movieService.getMovieDetail(lastMovieSlug).then(detail => {
-          if (detail.movie.category && detail.movie.category.length > 0) {
-             const cat = detail.movie.category[0];
-             setSuggestionConfig({
-                title: `Because you watched ${hist[0].movie.name}`,
-                fetcher: () => movieService.getMoviesByCategory(cat.slug)
-             });
-          }
-       }).catch(console.error);
-    } else {
-       setSuggestionConfig({
-         title: t('detail_more_like_this'),
-         fetcher: () => movieService.getFeaturedMovies()
-       });
-    }
-
-  }, [navigate, location]);
+    movieService.getFeaturedMovies().then(res => {
+      if (res.items) setRecommendedMovies(res.items.slice(0, 10));
+    }).catch(console.error);
+  };
 
   const handleLogout = () => {
     storageService.logout();
@@ -72,300 +60,503 @@ const Profile: React.FC = () => {
     setIsSyncing(true);
     await storageService.syncPush();
     await storageService.syncPull();
-    
-    // Refresh local state
-    setHistory(storageService.getRecentHistory());
-    setWatchList(storageService.getWatchList());
-    setPlaylists(storageService.getPlaylists());
-    setPreferences(storageService.getPreferences());
-    
+    loadData();
     setTimeout(() => setIsSyncing(false), 1000);
-  };
-
-  const handleToggleGenre = (slug: string) => {
-    const newPrefs = storageService.toggleGenrePreference(slug);
-    setPreferences(newPrefs);
   };
 
   const handleCreatePlaylist = (e: React.FormEvent) => {
     e.preventDefault();
     if (newPlaylistName.trim()) {
-       storageService.createPlaylist(newPlaylistName);
-       setPlaylists(storageService.getPlaylists());
-       setNewPlaylistName('');
-       setShowCreatePlaylist(false);
-    }
-  };
-
-  const handleDeletePlaylist = (id: string) => {
-    storageService.deletePlaylist(id);
-    setPlaylists(storageService.getPlaylists());
-    if (viewingPlaylist && viewingPlaylist.id === id) {
-      setViewingPlaylist(null);
-    }
-  };
-
-  const handleRemoveFromPlaylist = (playlistId: string, movieSlug: string) => {
-    storageService.removeFromPlaylist(playlistId, movieSlug);
-    setPlaylists(storageService.getPlaylists());
-    if (viewingPlaylist) {
-       const updated = storageService.getPlaylists().find(p => p.id === viewingPlaylist.id);
-       setViewingPlaylist(updated || null);
+      storageService.createPlaylist(newPlaylistName);
+      setPlaylists(storageService.getPlaylists());
+      setNewPlaylistName('');
+      setShowCreatePlaylist(false);
     }
   };
 
   if (!user) return null;
 
-  // Single Playlist View
-  if (viewingPlaylist) {
-    return (
-      <div className="bg-background min-h-screen flex flex-col">
-         <Navigation showTopNav={false} />
-         <div className="flex-1 pb-24 animate-fade-in">
-            <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm px-4 py-4 border-b border-white/5 md:pt-24">
-                <div className="max-w-7xl mx-auto flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <button onClick={() => setViewingPlaylist(null)} className="text-white hover:text-primary transition-colors">
-                        <ChevronLeft size={24} />
-                      </button>
-                      <h1 className="text-xl md:text-3xl font-bold text-white">{viewingPlaylist.name}</h1>
-                    </div>
-                    <button onClick={() => handleDeletePlaylist(viewingPlaylist.id)} className="text-red-500 p-2 hover:bg-white/10 rounded-full">
-                      <Trash2 size={20} />
-                    </button>
-                </div>
-            </div>
-            <div className="p-6 max-w-7xl mx-auto">
-              {viewingPlaylist.movies.length > 0 ? (
-                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                  {viewingPlaylist.movies.map(movie => (
-                    <div key={movie._id} className="relative group w-full">
-                        <MovieCard movie={movie} />
-                        <button onClick={(e) => { e.preventDefault(); handleRemoveFromPlaylist(viewingPlaylist.id, movie.slug); }} className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1.5 shadow-md opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity z-10 hover:scale-110">
-                          <Trash2 size={12} />
-                        </button>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center text-gray-500 mt-20"><Film size={40} className="mx-auto mb-4 opacity-50" /><p>{t('profile_empty_playlist')}</p></div>
-              )}
-            </div>
-         </div>
-         <Footer />
+  // ----- SUB VIEWS -----
+
+  // Generic sub-view wrapper with back button
+  const SubViewWrapper: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+    <div className="bg-[#0a0a0a] min-h-screen flex flex-col">
+      <Navigation showTopNav={false} />
+      <div className="flex-1 pb-24 animate-fade-in">
+        <div className="sticky top-0 z-40 bg-[#0a0a0a]/95 backdrop-blur-sm px-4 py-4 border-b border-white/5 md:pt-24">
+          <div className="max-w-5xl mx-auto flex items-center gap-4">
+            <button onClick={() => { setSubView(null); setSelectedPlaylist(null); }} className="text-white hover:text-primary transition-colors p-1">
+              <ChevronLeft size={24} />
+            </button>
+            <h1 className="text-xl font-bold text-white">{title}</h1>
+          </div>
+        </div>
+        <div className="p-4 md:p-6 max-w-5xl mx-auto">
+          {children}
+        </div>
       </div>
+      <Footer />
+    </div>
+  );
+
+  // -- Watchlist sub-view --
+  if (subView === 'watchlist') {
+    return (
+      <SubViewWrapper title="Danh sách của tôi">
+        {watchList.length > 0 ? (
+          <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-4">
+            {watchList.map(movie => (
+              <div key={movie._id} className="relative group w-full">
+                <MovieCard movie={movie} />
+                <button onClick={(e) => { e.preventDefault(); storageService.toggleWatchList(movie); setWatchList(storageService.getWatchList()); }} className="absolute top-2 right-2 bg-red-500/90 text-white rounded-full p-1.5 shadow-md opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                  <Trash2 size={12} />
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <EmptyState icon={<Bookmark size={48} />} text="Chưa có phim nào trong danh sách" />
+        )}
+      </SubViewWrapper>
     );
   }
 
-  return (
-    <div className="bg-background min-h-screen flex flex-col">
-      <Navigation showTopNav={false} />
-      
-      <div className="flex-1 pb-24 pt-0 md:pt-24 animate-fade-in">
-        <div className="max-w-7xl mx-auto px-4 md:px-6">
-          
-          {/* Mobile Header */}
-          <div className="md:hidden bg-surface pb-8 pt-12 px-6 rounded-b-[40px] shadow-xl border-b border-white/5 relative overflow-hidden -mx-4 mb-8">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -mr-10 -mt-10" />
-            <div className="relative z-10 flex flex-col items-center">
-              <div className="w-24 h-24 rounded-full border-4 border-[#121212] shadow-2xl mb-4 overflow-hidden">
-                  <img src={user.avatar} alt="Profile" className="w-full h-full object-cover" />
+  // -- History sub-view --
+  if (subView === 'history') {
+    return (
+      <SubViewWrapper title="Lịch sử xem">
+        {history.length > 0 ? (
+          <div className="space-y-3">
+            {history.map((item) => (
+              <HistoryListItem key={item.movie._id} item={item} onRemove={() => {
+                storageService.clearHistory();
+                setHistory([]);
+              }} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState icon={<History size={48} />} text="Chưa có lịch sử xem phim" />
+        )}
+      </SubViewWrapper>
+    );
+  }
+
+  // -- Downloads sub-view --
+  if (subView === 'downloads') {
+    return (
+      <SubViewWrapper title="Tải xuống">
+        <EmptyState icon={<Download size={48} />} text="Tính năng tải xuống sẽ sớm ra mắt" subtitle="Bạn sẽ có thể tải phim để xem offline" />
+      </SubViewWrapper>
+    );
+  }
+
+  // -- Ratings sub-view --
+  if (subView === 'ratings') {
+    return (
+      <SubViewWrapper title="Tùy chọn sở thích">
+        <div className="space-y-6">
+          <p className="text-gray-400 text-sm">Chọn thể loại bạn yêu thích để nhận gợi ý phim phù hợp hơn.</p>
+          <div className="flex flex-wrap gap-3">
+            {CATEGORIES.map(cat => {
+              const isSelected = preferences.likedGenres.includes(cat.slug);
+              return (
+                <button
+                  key={cat.slug}
+                  onClick={() => {
+                    const newPrefs = storageService.toggleGenrePreference(cat.slug);
+                    setPreferences(newPrefs);
+                  }}
+                  className={`px-4 py-2.5 rounded-xl text-sm font-bold border transition-all duration-300 flex items-center gap-2 ${isSelected ? 'bg-primary text-black border-primary shadow-lg shadow-primary/20' : 'bg-surface-light/50 text-gray-400 border-white/10 hover:bg-white/10 hover:text-white'}`}
+                >
+                  {isSelected && <Heart size={14} fill="black" />}
+                  {cat.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </SubViewWrapper>
+    );
+  }
+
+  // -- Notifications sub-view --
+  if (subView === 'notifications') {
+    return (
+      <SubViewWrapper title="Thông báo">
+        <EmptyState icon={<Bell size={48} />} text="Không có thông báo mới" subtitle="Chúng tôi sẽ thông báo khi có phim mới" />
+      </SubViewWrapper>
+    );
+  }
+
+  // -- Help sub-view --
+  if (subView === 'help') {
+    return (
+      <SubViewWrapper title="Trung tâm trợ giúp">
+        <div className="space-y-4">
+          {[
+            { q: 'Làm sao để xem phim?', a: 'Tìm kiếm phim bạn muốn xem, chọn tập và bấm play.' },
+            { q: 'Làm sao để lưu phim?', a: 'Bấm nút "Thêm vào danh sách" trên trang chi tiết phim.' },
+            { q: 'Phim không load được?', a: 'Thử đổi nguồn phim trong cài đặt hoặc thử lại sau.' },
+            { q: 'Làm sao đồng bộ dữ liệu?', a: 'Đăng nhập bằng tài khoản để tự động đồng bộ dữ liệu cloud.' },
+            { q: 'Liên hệ hỗ trợ', a: 'Gửi email đến support@lophim.app để được hỗ trợ.' },
+          ].map((faq, i) => (
+            <details key={i} className="bg-surface-light/40 border border-white/5 rounded-2xl overflow-hidden group">
+              <summary className="px-5 py-4 text-white font-medium cursor-pointer list-none flex items-center justify-between hover:bg-white/5 transition-colors">
+                {faq.q}
+                <ChevronRight size={18} className="text-gray-500 transition-transform group-open:rotate-90" />
+              </summary>
+              <p className="px-5 pb-4 text-gray-400 text-sm">{faq.a}</p>
+            </details>
+          ))}
+        </div>
+      </SubViewWrapper>
+    );
+  }
+
+  // -- Playlists sub-view --
+  if (subView === 'playlists') {
+    return (
+      <SubViewWrapper title="Playlists">
+        <div className="space-y-4">
+          {showCreatePlaylist ? (
+            <form onSubmit={handleCreatePlaylist} className="bg-surface-light/40 p-5 rounded-2xl border border-white/10">
+              <h3 className="text-white font-bold mb-3">Tạo playlist mới</h3>
+              <input autoFocus type="text" placeholder="Tên playlist" value={newPlaylistName} onChange={(e) => setNewPlaylistName(e.target.value)} className="w-full bg-black/30 text-white px-4 py-3 rounded-lg outline-none border border-white/10 focus:border-primary mb-3" />
+              <div className="flex gap-3">
+                <button type="submit" disabled={!newPlaylistName.trim()} className="flex-1 bg-primary text-black font-bold py-3 rounded-lg hover:bg-yellow-400 disabled:opacity-50">Tạo</button>
+                <button type="button" onClick={() => setShowCreatePlaylist(false)} className="px-6 py-3 bg-white/5 text-white rounded-lg hover:bg-white/10">Huỷ</button>
               </div>
-              <h1 className="text-2xl font-bold text-white mb-1">{user.name}</h1>
-              {user.email && <p className="text-gray-400 text-xs mb-1">{user.email}</p>}
-              
+            </form>
+          ) : (
+            <button onClick={() => setShowCreatePlaylist(true)} className="w-full flex items-center justify-center gap-2 p-5 bg-surface-light/40 rounded-2xl border-2 border-dashed border-white/10 text-gray-400 hover:text-white hover:border-primary/50 transition-all">
+              <Plus size={24} /><span className="font-semibold">Tạo playlist mới</span>
+            </button>
+          )}
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            {playlists.map(playlist => (
+              <div key={playlist.id} onClick={() => { setSelectedPlaylist(playlist); setSubView('playlist-detail'); }} className="aspect-video bg-gradient-to-br from-surface-light/60 to-black border border-white/5 rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden group hover:border-primary/50 transition-all cursor-pointer">
+                <div className="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-primary transition-colors">
+                  <List size={16} className="text-gray-400 group-hover:text-black transition-colors" />
+                </div>
+                <div className="relative z-10">
+                  <h3 className="font-bold text-white text-sm truncate">{playlist.name}</h3>
+                  <p className="text-xs text-gray-500">{playlist.movies.length} phim</p>
+                </div>
+                {playlist.movies.length > 0 && (<img src={getImageUrl(playlist.movies[0].poster_url)} alt="" className="absolute inset-0 w-full h-full object-cover opacity-15 group-hover:opacity-30 transition-opacity" />)}
+              </div>
+            ))}
+          </div>
+        </div>
+      </SubViewWrapper>
+    );
+  }
+
+  // -- Playlist detail sub-view --
+  if (subView === 'playlist-detail' && selectedPlaylist) {
+    const current = playlists.find(p => p.id === selectedPlaylist.id) || selectedPlaylist;
+    return (
+      <SubViewWrapper title={current.name}>
+        <div className="flex justify-end mb-4">
+          <button onClick={() => { storageService.deletePlaylist(current.id); setPlaylists(storageService.getPlaylists()); setSubView('playlists'); setSelectedPlaylist(null); }} className="text-red-500 text-sm flex items-center gap-1 hover:text-red-400">
+            <Trash2 size={14} /> Xoá playlist
+          </button>
+        </div>
+        {current.movies.length > 0 ? (
+          <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+            {current.movies.map(movie => (
+              <div key={movie._id} className="relative group w-full">
+                <MovieCard movie={movie} />
+                <button onClick={(e) => { e.preventDefault(); storageService.removeFromPlaylist(current.id, movie.slug); setPlaylists(storageService.getPlaylists()); const updated = storageService.getPlaylists().find(p => p.id === current.id); setSelectedPlaylist(updated || null); }} className="absolute top-2 right-2 bg-red-500/90 text-white rounded-full p-1.5 shadow-md opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                  <Trash2 size={12} />
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <EmptyState icon={<Film size={48} />} text="Playlist trống" />
+        )}
+      </SubViewWrapper>
+    );
+  }
+
+
+  // ----- MAIN PROFILE VIEW -----
+  return (
+    <div className="bg-[#0a0a0a] min-h-screen flex flex-col">
+      <Navigation showTopNav={false} />
+
+      <div className="flex-1 pb-24 pt-0 md:pt-24 animate-fade-in">
+        <div className="max-w-5xl mx-auto px-4 md:px-6">
+
+          {/* ===== MOBILE PROFILE HEADER ===== */}
+          <div className="md:hidden relative pt-12 pb-6">
+            {/* Title bar */}
+            <div className="flex items-center justify-between mb-8">
+              <h1 className="text-2xl font-bold text-white">Hồ sơ</h1>
+              <button onClick={() => navigate('/settings')} className="p-2 text-gray-400 hover:text-primary transition-colors">
+                <SettingsIcon size={22} />
+              </button>
+            </div>
+
+            {/* Avatar with golden ring */}
+            <div className="flex flex-col items-center">
+              <div className="relative mb-4">
+                {/* Outer gold ring */}
+                <div className="w-[108px] h-[108px] rounded-full p-[3px] bg-gradient-to-br from-primary via-primary-light to-primary-dark shadow-lg shadow-primary/20">
+                  <div className="w-full h-full rounded-full p-[3px] bg-[#0a0a0a]">
+                    <div className="w-full h-full rounded-full overflow-hidden">
+                      <img src={user.avatar} alt="Profile" className="w-full h-full object-cover" />
+                    </div>
+                  </div>
+                </div>
+                {/* Badge */}
+                <div className="absolute -bottom-1 -right-1 w-7 h-7 bg-primary rounded-full flex items-center justify-center border-[3px] border-[#0a0a0a]">
+                  <CheckCircle2 size={14} className="text-black" />
+                </div>
+              </div>
+
+              {/* Name & Email */}
+              <h2 className="text-xl font-bold text-white mb-0.5">{user.name}</h2>
+              {user.email && <p className="text-gray-500 text-xs mb-1">{user.email}</p>}
+
               {user.isGuest ? (
-                <p className="text-yellow-500 text-xs flex items-center gap-1 mb-6 bg-yellow-500/10 px-3 py-1 rounded-full">
-                    <AlertCircle size={10} /> Local Account (Guest)
+                <p className="text-yellow-500/80 text-[11px] flex items-center gap-1 mb-5 mt-1">
+                  <AlertCircle size={10} /> Tài khoản khách
                 </p>
               ) : (
-                <p className="text-green-500 text-xs flex items-center gap-1 mb-6 bg-green-500/10 px-3 py-1 rounded-full">
-                    <Cloud size={10} /> Cloud Sync Active
+                <p className="text-green-500/80 text-[11px] flex items-center gap-1 mb-5 mt-1">
+                  <Cloud size={10} /> Cloud Sync
                 </p>
               )}
-              
-              <div className="flex gap-4 w-full justify-center">
-                  <div className="bg-[#121212]/50 backdrop-blur-md px-6 py-3 rounded-2xl flex flex-col items-center min-w-[100px]">
-                      <span className="text-primary font-bold text-xl">{history.length}</span>
-                      <span className="text-gray-500 text-[10px] uppercase tracking-wider font-semibold">{t('profile_watched')}</span>
-                  </div>
-                  <div className="bg-[#121212]/50 backdrop-blur-md px-6 py-3 rounded-2xl flex flex-col items-center min-w-[100px]">
-                      <span className="text-white font-bold text-xl">{watchList.length}</span>
-                      <span className="text-gray-500 text-[10px] uppercase tracking-wider font-semibold">{t('profile_mylist')}</span>
-                  </div>
+
+              {/* Stats row */}
+              <div className="flex gap-3 w-full max-w-xs">
+                <div className="flex-1 bg-[#1a1a1a] rounded-2xl py-3 flex flex-col items-center border border-white/5">
+                  <span className="text-primary font-bold text-lg">{history.length}</span>
+                  <span className="text-gray-500 text-[10px] mt-0.5">Xem thốt</span>
                 </div>
-                
-                <button onClick={handleLogout} className="absolute top-6 right-0 p-2 text-gray-400 hover:text-white bg-white/5 rounded-full" title="Logout"><LogOut size={20} /></button>
-                <div className="absolute top-6 left-0 flex gap-2">
-                    <button onClick={() => navigate('/settings')} className="p-2 text-gray-400 hover:text-white bg-white/5 rounded-full" title="Settings"><SettingsIcon size={20} /></button>
-                    {!user.isGuest && (
-                      <button onClick={() => navigate('/update-password')} className="p-2 text-gray-400 hover:text-white bg-white/5 rounded-full" title="Change Password"><Key size={20} /></button>
-                    )}
+                <div className="flex-1 bg-[#1a1a1a] rounded-2xl py-3 flex flex-col items-center border border-white/5">
+                  <span className="text-white font-bold text-lg">{watchList.length}</span>
+                  <span className="text-gray-500 text-[10px] mt-0.5">Danh sách của tôi</span>
                 </div>
+                <div className="flex-1 bg-[#1a1a1a] rounded-2xl py-3 flex flex-col items-center border border-white/5">
+                  <span className="text-white font-bold text-lg">{playlists.length}</span>
+                  <span className="text-gray-500 text-[10px] mt-0.5">Tải xuống</span>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Desktop Header */}
-          <div className="hidden md:flex items-center justify-between mb-12 p-8 bg-surface/50 rounded-3xl border border-white/5">
+          {/* ===== DESKTOP PROFILE HEADER ===== */}
+          <div className="hidden md:flex items-center justify-between mb-10 p-8 bg-[#1a1a1a]/50 rounded-3xl border border-white/5">
             <div className="flex items-center gap-6">
-                <div className="w-24 h-24 rounded-full border-4 border-surface shadow-2xl overflow-hidden">
-                  <img src={user.avatar} alt="Profile" className="w-full h-full object-cover" />
-                </div>
-                <div>
-                  <h1 className="text-4xl font-bold text-white mb-1">{user.name}</h1>
-                  {user.email && <p className="text-gray-400">{user.email}</p>}
-                  
-                  {user.isGuest ? (
-                     <p className="text-yellow-500 text-xs flex items-center gap-1 mt-2"><AlertCircle size={12} /> Local Account (Guest)</p>
-                  ) : (
-                     <p className="text-green-500 text-xs flex items-center gap-1 mt-2"><Cloud size={12} /> Cloud Sync Active</p>
-                  )}
-                </div>
-            </div>
-            
-            <div className="flex items-center gap-8">
-                <div className="flex gap-6 text-center">
-                  <div>
-                      <span className="block text-2xl font-bold text-primary">{history.length}</span>
-                      <span className="text-xs text-gray-500 uppercase tracking-wider">{t('profile_watched')}</span>
-                  </div>
-                  <div>
-                      <span className="block text-2xl font-bold text-white">{watchList.length}</span>
-                      <span className="text-xs text-gray-500 uppercase tracking-wider">{t('profile_mylist')}</span>
+              {/* Avatar with golden ring */}
+              <div className="relative">
+                <div className="w-24 h-24 rounded-full p-[3px] bg-gradient-to-br from-primary via-primary-light to-primary-dark">
+                  <div className="w-full h-full rounded-full p-[3px] bg-[#0a0a0a]">
+                    <div className="w-full h-full rounded-full overflow-hidden">
+                      <img src={user.avatar} alt="Profile" className="w-full h-full object-cover" />
+                    </div>
                   </div>
                 </div>
-                <div className="h-10 w-px bg-white/10" />
-                <div className="flex gap-3">
-                  {!user.isGuest && (
-                    <>
-                        <button onClick={handleManualSync} className={`p-3 bg-white/5 hover:bg-white/10 rounded-xl text-white transition-colors ${isSyncing ? 'animate-spin' : ''}`} title="Sync Now">
-                            <RefreshCw size={20} />
-                        </button>
-                        <button onClick={() => navigate('/update-password')} className="p-3 bg-white/5 hover:bg-white/10 rounded-xl text-white transition-colors" title="Change Password">
-                            <Key size={20} />
-                        </button>
-                    </>
-                  )}
-                  <button onClick={() => navigate('/settings')} className="p-3 bg-white/5 hover:bg-white/10 rounded-xl text-white transition-colors" title="Settings">
-                      <SettingsIcon size={20} />
-                  </button>
-                  <button onClick={handleLogout} className="p-3 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-xl transition-colors" title="Logout">
-                      <LogOut size={20} />
-                  </button>
+                <div className="absolute -bottom-0.5 -right-0.5 w-7 h-7 bg-primary rounded-full flex items-center justify-center border-[3px] border-[#0a0a0a]">
+                  <CheckCircle2 size={14} className="text-black" />
                 </div>
-            </div>
-          </div>
-
-          {/* Content (Tabs) */}
-          <div className="space-y-12">
-            {/* Continue Watching */}
-            {history.length > 0 && (
-              <section>
-                <div className="flex items-center gap-2 mb-4 text-white">
-                  <Clock size={18} className="text-primary" />
-                  <h2 className="font-bold text-lg md:text-xl">{t('profile_resume')}</h2>
-                </div>
-                <div className="flex overflow-x-auto pb-4 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 gap-4">
-                  {history.map((item) => (
-                    <ContinueWatchingCard key={item.movie._id} item={item} />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            <section>
-              <div className="flex items-center justify-between mb-6 border-b border-white/5 pb-2 overflow-x-auto no-scrollbar">
-                <div className="flex gap-6 min-w-max">
-                    <button onClick={() => setActiveTab('list')} className={`text-lg md:text-xl font-bold transition-colors ${activeTab === 'list' ? 'text-white' : 'text-gray-500 hover:text-white'}`}>{t('profile_mylist')}</button>
-                    <button onClick={() => setActiveTab('playlists')} className={`text-lg md:text-xl font-bold transition-colors ${activeTab === 'playlists' ? 'text-white' : 'text-gray-500 hover:text-white'}`}>{t('profile_playlists')}</button>
-                    <button onClick={() => setActiveTab('interests')} className={`text-lg md:text-xl font-bold transition-colors ${activeTab === 'interests' ? 'text-white' : 'text-gray-500 hover:text-white'}`}>Interests</button>
-                </div>
-                {/* Mobile Sync Button */}
-                {!user.isGuest && (
-                    <button onClick={handleManualSync} className={`md:hidden p-2 text-white shrink-0 ${isSyncing ? 'animate-spin' : ''}`}><RefreshCw size={18} /></button>
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold text-white mb-1">{user.name}</h1>
+                {user.email && <p className="text-gray-400 text-sm">{user.email}</p>}
+                {user.isGuest ? (
+                  <p className="text-yellow-500 text-xs flex items-center gap-1 mt-2"><AlertCircle size={12} /> Tài khoản khách</p>
+                ) : (
+                  <p className="text-green-500 text-xs flex items-center gap-1 mt-2"><Cloud size={12} /> Cloud Sync Active</p>
                 )}
               </div>
-              
-              {activeTab === 'list' && (
-                <div className="min-h-[200px]">
-                  {watchList.length > 0 ? (
-                    <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                      {watchList.map(movie => (
-                        <div key={movie._id} className="relative group w-full">
-                          <MovieCard movie={movie} />
-                          <button onClick={(e) => { e.preventDefault(); storageService.toggleWatchList(movie); setWatchList(storageService.getWatchList()); }} className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1.5 shadow-md opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity z-10 hover:scale-110">
-                            <Trash2 size={12} />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="flex flex-col items-center justify-center py-20 text-gray-500 border-2 border-dashed border-white/5 rounded-2xl bg-surface/50"><Film size={48} className="mb-4 opacity-50" /><p className="text-lg">{t('profile_empty_list')}</p></div>
-                  )}
-                </div>
-              )}
-
-              {activeTab === 'playlists' && (
-                <div className="space-y-6">
-                    {showCreatePlaylist ? (
-                      <form onSubmit={handleCreatePlaylist} className="bg-surface p-6 rounded-2xl border border-white/10 max-w-md mx-auto">
-                          <h3 className="text-white font-bold mb-4">Create New Playlist</h3>
-                          <input autoFocus type="text" placeholder="Playlist Name" value={newPlaylistName} onChange={(e) => setNewPlaylistName(e.target.value)} className="w-full bg-black/30 text-white px-4 py-3 rounded-lg outline-none border border-white/10 focus:border-primary mb-4" />
-                          <div className="flex gap-3">
-                            <button type="submit" disabled={!newPlaylistName.trim()} className="flex-1 bg-primary text-black font-bold py-3 rounded-lg hover:bg-yellow-400">Create</button>
-                            <button type="button" onClick={() => setShowCreatePlaylist(false)} className="px-6 py-3 bg-white/5 text-white rounded-lg hover:bg-white/10">Cancel</button>
-                          </div>
-                      </form>
-                    ) : (
-                      <button onClick={() => setShowCreatePlaylist(true)} className="w-full flex items-center justify-center gap-2 p-6 bg-surface rounded-2xl border-2 border-dashed border-white/10 text-gray-400 hover:text-white hover:border-primary/50 transition-all group">
-                        <Plus size={24} className="group-hover:text-primary transition-colors" /><span className="font-semibold text-lg">{t('profile_create_playlist')}</span>
-                      </button>
-                    )}
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                      {playlists.map(playlist => (
-                          <div key={playlist.id} onClick={() => setViewingPlaylist(playlist)} className="aspect-video bg-gradient-to-br from-surface to-black border border-white/5 rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden group hover:border-primary/50 transition-all cursor-pointer shadow-lg">
-                            <div className="flex justify-between items-start"><div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-primary transition-colors"><List size={18} className="text-gray-400 group-hover:text-black transition-colors" /></div></div>
-                            <div className="relative z-10"><h3 className="font-bold text-white text-lg truncate">{playlist.name}</h3><p className="text-sm text-gray-500">{playlist.movies.length} movies</p></div>
-                            {playlist.movies.length > 0 && (<img src={getImageUrl(playlist.movies[0].poster_url)} alt="preview" className="absolute inset-0 w-full h-full object-cover opacity-20 group-hover:opacity-40 transition-opacity" />)}
-                          </div>
-                      ))}
-                    </div>
-                </div>
-              )}
-
-              {activeTab === 'interests' && (
-                <div className="bg-surface/30 rounded-2xl p-6 border border-white/5">
-                    <h3 className="text-lg font-bold text-white mb-2">Personalize Your Feed</h3>
-                    <p className="text-sm text-gray-400 mb-6">Select genres you like to get better recommendations on the home page.</p>
-                    
-                    <div className="flex flex-wrap gap-3">
-                        {CATEGORIES.map(cat => {
-                           const isSelected = preferences.likedGenres.includes(cat.slug);
-                           return (
-                             <button
-                               key={cat.slug}
-                               onClick={() => handleToggleGenre(cat.slug)}
-                               className={`px-4 py-2 rounded-xl text-sm font-bold border transition-all duration-300 flex items-center gap-2 ${isSelected ? 'bg-primary text-black border-primary' : 'bg-surface text-gray-400 border-white/10 hover:bg-white/10 hover:text-white'}`}
-                             >
-                               {isSelected && <Heart size={14} fill="black" />}
-                               {cat.name}
-                             </button>
-                           );
-                        })}
-                    </div>
-                </div>
-              )}
-            </section>
-
-            {suggestionConfig && (
-              <div className="-mx-4 md:mx-0"><MovieRow title={suggestionConfig.title} fetcher={suggestionConfig.fetcher} /></div>
-            )}
+            </div>
+            <div className="flex items-center gap-8">
+              <div className="flex gap-6 text-center">
+                <div><span className="block text-2xl font-bold text-primary">{history.length}</span><span className="text-xs text-gray-500">Xem thốt</span></div>
+                <div><span className="block text-2xl font-bold text-white">{watchList.length}</span><span className="text-xs text-gray-500">Danh sách</span></div>
+                <div><span className="block text-2xl font-bold text-white">{playlists.length}</span><span className="text-xs text-gray-500">Playlists</span></div>
+              </div>
+              <div className="h-10 w-px bg-white/10" />
+              <div className="flex gap-3">
+                {!user.isGuest && (
+                  <button onClick={handleManualSync} className={`p-3 bg-white/5 hover:bg-white/10 rounded-xl text-white transition-colors ${isSyncing ? 'animate-spin' : ''}`} title="Sync"><RefreshCw size={20} /></button>
+                )}
+                <button onClick={() => navigate('/settings')} className="p-3 bg-white/5 hover:bg-white/10 rounded-xl text-white transition-colors" title="Settings"><SettingsIcon size={20} /></button>
+                <button onClick={handleLogout} className="p-3 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-xl transition-colors" title="Logout"><LogOut size={20} /></button>
+              </div>
+            </div>
           </div>
+
+          {/* ===== RECOMMENDATIONS (Gợi ý) ===== */}
+          {recommendedMovies.length > 0 && (
+            <section className="mb-8">
+              <h2 className="text-lg font-bold text-white mb-3">Gợi ý</h2>
+              <div className="flex overflow-x-auto gap-3 pb-3 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
+                {recommendedMovies.slice(0, 8).map(movie => (
+                  <div key={movie._id} className="shrink-0 w-[120px] md:w-[150px]">
+                    <MovieCard movie={movie} />
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* ===== WATCHLIST PREVIEW (Danh sách của tôi) ===== */}
+          {watchList.length > 0 && (
+            <section className="mb-8">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-lg font-bold text-white">Danh sách của tôi</h2>
+                <button onClick={() => setSubView('watchlist')} className="text-xs text-primary font-semibold">Xem thêm</button>
+              </div>
+              <div className="flex overflow-x-auto gap-3 pb-3 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
+                {watchList.slice(0, 8).map(movie => (
+                  <div key={movie._id} className="shrink-0 w-[120px] md:w-[150px]">
+                    <MovieCard movie={movie} />
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* ===== CONTINUE WATCHING ===== */}
+          {history.length > 0 && (
+            <section className="mb-8">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-lg font-bold text-white">Tiếp tục xem</h2>
+                <button onClick={() => setSubView('history')} className="text-xs text-primary font-semibold">Xem thêm</button>
+              </div>
+              <div className="flex overflow-x-auto gap-3 pb-3 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
+                {history.slice(0, 6).map((item) => (
+                  <ContinueWatchingCard key={item.movie._id} item={item} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* ===== MENU SECTION ===== */}
+          <section className="mb-6">
+            {/* Primary menu group */}
+            <div className="bg-[#1a1a1a]/60 border border-white/5 rounded-2xl overflow-hidden mb-4">
+              <MenuItem icon={<Bookmark size={18} />} label="Danh sách của tôi" count={watchList.length} onClick={() => setSubView('watchlist')} />
+              <MenuItem icon={<History size={18} />} label="Lịch sử xem" count={history.length} onClick={() => setSubView('history')} border />
+              <MenuItem icon={<Download size={18} />} label="Tải xuống" onClick={() => setSubView('downloads')} border />
+              <MenuItem icon={<Star size={18} />} label="Đánh giá của tôi" onClick={() => setSubView('ratings')} border />
+            </div>
+
+            {/* Secondary menu group */}
+            <div className="bg-[#1a1a1a]/60 border border-white/5 rounded-2xl overflow-hidden mb-4">
+              <MenuItem icon={<Bell size={18} />} label="Thông báo" onClick={() => setSubView('notifications')} />
+              <MenuItem icon={<HelpCircle size={18} />} label="Trung tâm trợ giúp" onClick={() => setSubView('help')} border />
+              <MenuItem icon={<SettingsIcon size={18} />} label="Cài đặt ứng dụng" onClick={() => navigate('/settings')} border />
+            </div>
+
+            {/* Playlists shortcut */}
+            {playlists.length > 0 && (
+              <div className="bg-[#1a1a1a]/60 border border-white/5 rounded-2xl overflow-hidden mb-4">
+                <MenuItem icon={<List size={18} />} label="Playlists" count={playlists.length} onClick={() => setSubView('playlists')} />
+              </div>
+            )}
+
+            {/* Sync & Logout (mobile) */}
+            <div className="md:hidden bg-[#1a1a1a]/60 border border-white/5 rounded-2xl overflow-hidden">
+              {!user.isGuest && (
+                <MenuItem icon={<RefreshCw size={18} className={isSyncing ? 'animate-spin' : ''} />} label="Đồng bộ dữ liệu" onClick={handleManualSync} />
+              )}
+              {!user.isGuest && (
+                <MenuItem icon={<Key size={18} />} label="Đổi mật khẩu" onClick={() => navigate('/update-password')} border />
+              )}
+              <MenuItem icon={<LogOut size={18} />} label="Đăng xuất" onClick={handleLogout} border danger />
+            </div>
+          </section>
+
         </div>
       </div>
       <Footer />
     </div>
   );
 };
+
+// ----- REUSABLE COMPONENTS -----
+
+interface MenuItemProps {
+  icon: React.ReactNode;
+  label: string;
+  count?: number;
+  onClick: () => void;
+  border?: boolean;
+  danger?: boolean;
+}
+
+const MenuItem: React.FC<MenuItemProps> = ({ icon, label, count, onClick, border, danger }) => (
+  <button
+    onClick={onClick}
+    className={`w-full flex items-center justify-between px-4 py-3.5 hover:bg-white/5 transition-colors active:bg-white/10 ${border ? 'border-t border-white/5' : ''}`}
+  >
+    <div className="flex items-center gap-3">
+      <div className={`w-9 h-9 rounded-full flex items-center justify-center ${danger ? 'bg-red-500/10 text-red-500' : 'bg-primary/10 text-primary'}`}>
+        {icon}
+      </div>
+      <span className={`font-medium text-[15px] ${danger ? 'text-red-500' : 'text-white'}`}>{label}</span>
+    </div>
+    <div className="flex items-center gap-2">
+      {count !== undefined && <span className="text-xs text-gray-500 font-medium">{count}</span>}
+      <ChevronRight size={18} className="text-gray-600" />
+    </div>
+  </button>
+);
+
+interface EmptyStateProps {
+  icon: React.ReactNode;
+  text: string;
+  subtitle?: string;
+}
+
+const EmptyState: React.FC<EmptyStateProps> = ({ icon, text, subtitle }) => (
+  <div className="flex flex-col items-center justify-center py-20 text-gray-500">
+    <div className="mb-4 opacity-30">{icon}</div>
+    <p className="text-base font-medium text-gray-400">{text}</p>
+    {subtitle && <p className="text-sm text-gray-600 mt-1">{subtitle}</p>}
+  </div>
+);
+
+interface HistoryListItemProps {
+  item: WatchHistoryItem;
+  onRemove: () => void;
+}
+
+const HistoryListItem: React.FC<HistoryListItemProps> = ({ item }) => {
+  const progress = Math.round((item.timestamp / item.duration) * 100);
+  const timeAgo = getRelativeTime(item.lastWatched);
+
+  return (
+    <a href={`/#/movie/${item.movie.slug}`} className="flex gap-3 bg-[#1a1a1a]/60 rounded-xl p-3 border border-white/5 hover:border-primary/20 transition-colors">
+      <div className="relative w-24 h-14 rounded-lg overflow-hidden shrink-0 bg-surface">
+        <img src={getImageUrl(item.movie.poster_url || item.movie.thumb_url)} alt={item.movie.name} className="w-full h-full object-cover" />
+        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-white/20">
+          <div className="h-full bg-primary" style={{ width: `${progress}%` }} />
+        </div>
+      </div>
+      <div className="flex-1 min-w-0">
+        <h3 className="text-white text-sm font-semibold truncate">{item.movie.name}</h3>
+        <p className="text-gray-500 text-xs truncate">{item.episode.name}</p>
+        <p className="text-gray-600 text-[11px] mt-1">{timeAgo} • {progress}% đã xem</p>
+      </div>
+    </a>
+  );
+};
+
+function getRelativeTime(timestamp: number): string {
+  const diff = Date.now() - timestamp;
+  const mins = Math.floor(diff / 60000);
+  if (mins < 60) return `${mins} phút trước`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} giờ trước`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days} ngày trước`;
+  return new Date(timestamp).toLocaleDateString('vi-VN');
+}
 
 export default Profile;
