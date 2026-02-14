@@ -443,7 +443,7 @@ const Profile: React.FC = () => {
               <MenuItem icon={<Bookmark size={18} />} label="Danh sách của tôi" count={watchList.length} onClick={() => setSubView('watchlist')} />
               <MenuItem icon={<History size={18} />} label="Lịch sử xem" count={history.length} onClick={() => setSubView('history')} border />
               <MenuItem icon={<Download size={18} />} label="Tải xuống" onClick={() => setSubView('downloads')} border />
-              <MenuItem icon={<Star size={18} />} label="Đánh giá của tôi" onClick={() => setSubView('ratings')} border />
+              <MenuItem icon={<Star size={18} />} label="Tùy chọn sở thích" onClick={() => setSubView('ratings')} border />
             </div>
 
             {/* Secondary menu group */}
