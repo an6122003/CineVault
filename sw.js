@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lophim-v9';
+const CACHE_NAME = 'lophim-v10';
 const urlsToCache = [
   '/',
   '/index.html',

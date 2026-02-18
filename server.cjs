@@ -20,6 +20,8 @@ const mimeTypes = {
     '.ts': 'text/javascript'
 };
 
+const DEPLOY_TIMESTAMP = '2026-02-18 17:55 UTC'; // MANUALLY BUMPED FOR DIAGNOSTICS
+
 const server = http.createServer((req, res) => {
     // Health check
     if (req.url === '/health' || req.url === '/healthz') {
@@ -105,7 +107,8 @@ const server = http.createServer((req, res) => {
 
                 const headers = {
                     'Content-Type': contentType,
-                    'Access-Control-Allow-Origin': '*'
+                    'Access-Control-Allow-Origin': '*',
+                    'X-App-Version': DEPLOY_TIMESTAMP
                 };
 
                 if (['.png', '.jpg', '.jpeg', '.gif', '.svg', '.ico', '.webp', '.woff2'].includes(resolved.ext)) {
@@ -133,7 +136,10 @@ const server = http.createServer((req, res) => {
 
             if (indexPath) {
                 fs.readFile(indexPath, (err, content) => {
-                    res.writeHead(200, { 'Content-Type': 'text/html' });
+                    res.writeHead(200, {
+                        'Content-Type': 'text/html',
+                        'X-App-Version': DEPLOY_TIMESTAMP + '-SPA'
+                    });
                     res.end(content);
                 });
             } else {
@@ -148,5 +154,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(port, () => {
-    console.log(`Server listening on port ${port}`);
+    console.log(`Server listening on port ${port} - Version: ${DEPLOY_TIMESTAMP}`);
 });
