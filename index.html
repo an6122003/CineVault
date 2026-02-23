@@ -107,6 +107,20 @@
       scrollbar-width: none;
     }
 
+    /* Disable hold-to-popup and selection */
+    * {
+      -webkit-touch-callout: none !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-context-menu: none !important;
+    }
+
+    input,
+    textarea {
+      -webkit-user-select: text !important;
+      user-select: text !important;
+    }
+
     /* Optimize rendering */
     * {
       text-rendering: optimizeLegibility;

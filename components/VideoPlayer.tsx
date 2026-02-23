@@ -131,6 +131,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   const [isUIHovered, setIsUIHovered] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const isDraggingRef = useRef(false);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [hoverTime, setHoverTime] = useState<number | null>(null);
   const [hoverPos, setHoverPos] = useState<number | null>(null);
@@ -176,11 +177,11 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     setShowControls(true);
     if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
     controlsTimeoutRef.current = setTimeout(() => {
-      if (!isUIHovered && activeMenu === 'none' && !isDragging) {
+      if (!isUIHovered && activeMenu === 'none' && !isDraggingRef.current) {
         setShowControls(false);
       }
     }, 3000);
-  }, [isUIHovered, activeMenu, isDragging]);
+  }, [isUIHovered, activeMenu]); // Removed isDragging dependency
 
   useEffect(() => {
     if (isPlaying) {
@@ -259,7 +260,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   const handleTouchStart = (e: React.TouchEvent) => {
     setIsDragging(true);
-    resetControlsTimeout();
+    isDraggingRef.current = true;
     touchStartRef.current = {
       x: e.touches[0].clientX,
       y: e.touches[0].clientY,
@@ -270,14 +271,18 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    resetControlsTimeout();
     if (!touchStartRef.current) return;
     const { x: startX, y: startY, val: startVal } = touchStartRef.current;
     const dx = e.touches[0].clientX - startX;
     const dy = e.touches[0].clientY - startY;
 
     if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) {
-      isSwipingRef.current = true;
+      if (!isSwipingRef.current) {
+        isSwipingRef.current = true;
+        setShowControls(true);
+        resetControlsTimeout();
+      }
+
       const delta = -dy / window.innerHeight * 2;
       const isRight = startX > window.innerWidth / 2;
 
@@ -303,6 +308,13 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   const handleTouchEnd = (e: React.TouchEvent) => {
     setIsDragging(false);
+    isDraggingRef.current = false;
+
+    // Prevent synthesized click event on mobile
+    if (e.cancelable) {
+      e.preventDefault();
+    }
+
     touchStartRef.current = null;
     if (gestureFeedback) {
       setTimeout(() => setGestureFeedback(null), 1000);
@@ -332,11 +344,24 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         lastTapRef.current = null;
       } else {
         lastTapRef.current = { time: now, side };
+
+        // Single tap toggle logic
+        if (singleTapTimeoutRef.current) clearTimeout(singleTapTimeoutRef.current);
+        singleTapTimeoutRef.current = setTimeout(() => {
+          setShowControls(prev => !prev);
+          // If we are showing controls, start the timeout
+          if (!showControls) resetControlsTimeout();
+          singleTapTimeoutRef.current = null;
+        }, 250);
       }
     }
+
+    isSwipingRef.current = false;
   };
 
   const handleLayerClick = (e: React.MouseEvent) => {
+    // This is primarily for Desktop/Mouse users
+    // On mobile, touchEnd calls preventDefault() so this shouldn't fire
     if (isSwipingRef.current) return;
     setShowControls(prev => !prev);
     if (!showControls) resetControlsTimeout();
@@ -1362,10 +1387,10 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   step="0.05"
                   value={volume}
                   onChange={handleVolumeChange}
-                  onMouseDown={() => setIsDragging(true)}
-                  onMouseUp={() => setIsDragging(false)}
-                  onTouchStart={() => setIsDragging(true)}
-                  onTouchEnd={() => setIsDragging(false)}
+                  onMouseDown={() => { setIsDragging(true); isDraggingRef.current = true; }}
+                  onMouseUp={() => { setIsDragging(false); isDraggingRef.current = false; }}
+                  onTouchStart={() => { setIsDragging(true); isDraggingRef.current = true; }}
+                  onTouchEnd={() => { setIsDragging(false); isDraggingRef.current = false; }}
                   className="w-full h-1 bg-white/30 rounded-full appearance-none cursor-pointer"
                 />
               </div>
@@ -1482,10 +1507,10 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     setCurrentTime(time);
                     resetControlsTimeout();
                   }}
-                  onMouseDown={() => setIsDragging(true)}
-                  onMouseUp={() => setIsDragging(false)}
-                  onTouchStart={() => setIsDragging(true)}
-                  onTouchEnd={() => setIsDragging(false)}
+                  onMouseDown={() => { setIsDragging(true); isDraggingRef.current = true; }}
+                  onMouseUp={() => { setIsDragging(false); isDraggingRef.current = false; }}
+                  onTouchStart={() => { setIsDragging(true); isDraggingRef.current = true; }}
+                  onTouchEnd={() => { setIsDragging(false); isDraggingRef.current = false; }}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-30"
                 />
               </div>
