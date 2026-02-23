@@ -8,6 +8,8 @@ const STORAGE_KEY_PLAYLISTS = 'lophim_playlists';
 const STORAGE_KEY_SETTINGS = 'lophim_settings';
 const STORAGE_KEY_PREFERENCES = 'lophim_preferences';
 const STORAGE_KEY_TERMS = 'lophim_terms_accepted_v1';
+const STORAGE_KEY_SEARCH_KEYWORDS = 'lophim_search_keywords';
+const STORAGE_KEY_SEARCH_MOVIES = 'lophim_search_movies';
 
 export interface UserProfile {
   name: string;
@@ -23,10 +25,10 @@ export interface UserPreferences {
 
 // Try different prefixes common in frontend bundlers (Vite, CRA, Parcel)
 // Added explicit fallback string as requested by user to ensure it works
-const ENV_API_KEY = process.env.SUBDL_API_KEY || 
-                    process.env.REACT_APP_SUBDL_API_KEY || 
-                    process.env.VITE_SUBDL_API_KEY ||
-                    'FBe3I0rd29wfZ-USpx5_RBlkf1cmMXbx';
+const ENV_API_KEY = process.env.SUBDL_API_KEY ||
+  process.env.REACT_APP_SUBDL_API_KEY ||
+  process.env.VITE_SUBDL_API_KEY ||
+  'FBe3I0rd29wfZ-USpx5_RBlkf1cmMXbx';
 
 const DEFAULT_SETTINGS: AppSettings = {
   language: 'en',
@@ -50,35 +52,35 @@ export const storageService = {
   // --- Auth & Sync ---
   login: async (email: string, password?: string): Promise<UserProfile | null> => {
     if (password) {
-        // Supabase Auth
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        
-        if (data.user) {
-            const name = data.user.email?.split('@')[0] || 'User';
-            const user: UserProfile = {
-                name,
-                email: data.user.email,
-                avatar: `https://ui-avatars.com/api/?name=${name}&background=F3D360&color=000`,
-                joinedAt: Date.now(),
-                isGuest: false
-            };
-            localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
-            
-            // Trigger Pull from Cloud
-            await storageService.syncPull();
-            return user;
-        }
-    } else {
-        // Legacy Mock Auth (Fallthrough to guest-like behavior but with provided email)
+      // Supabase Auth
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+
+      if (data.user) {
+        const name = data.user.email?.split('@')[0] || 'User';
         const user: UserProfile = {
-            name: email,
-            avatar: `https://ui-avatars.com/api/?name=${email}&background=F3D360&color=000`,
-            joinedAt: Date.now(),
-            isGuest: true
+          name,
+          email: data.user.email,
+          avatar: `https://ui-avatars.com/api/?name=${name}&background=F3D360&color=000`,
+          joinedAt: Date.now(),
+          isGuest: false
         };
         localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
+
+        // Trigger Pull from Cloud
+        await storageService.syncPull();
         return user;
+      }
+    } else {
+      // Legacy Mock Auth (Fallthrough to guest-like behavior but with provided email)
+      const user: UserProfile = {
+        name: email,
+        avatar: `https://ui-avatars.com/api/?name=${email}&background=F3D360&color=000`,
+        joinedAt: Date.now(),
+        isGuest: true
+      };
+      localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
+      return user;
     }
     return null;
   },
@@ -87,8 +89,8 @@ export const storageService = {
     // FIX: Redirect to the origin (base site) instead of a hash path.
     // The App component will listen for 'PASSWORD_RECOVERY' event and redirect to /update-password.
     // This avoids "double hash" issues (e.g. /#/update-password#access_token=...)
-    const redirectTo = window.location.origin; 
-    
+    const redirectTo = window.location.origin;
+
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: redirectTo,
     });
@@ -102,10 +104,10 @@ export const storageService = {
 
   loginGuest: (): UserProfile => {
     const user: UserProfile = {
-        name: 'Guest',
-        avatar: `https://ui-avatars.com/api/?name=Guest&background=333&color=fff`,
-        joinedAt: Date.now(),
-        isGuest: true
+      name: 'Guest',
+      avatar: `https://ui-avatars.com/api/?name=Guest&background=333&color=fff`,
+      joinedAt: Date.now(),
+      isGuest: true
     };
     localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
     return user;
@@ -123,33 +125,35 @@ export const storageService = {
     if (!session?.user) return;
 
     const payload = {
-        settings: storageService.getSettings(),
-        history: storageService.getHistory(),
-        watchlist: storageService.getWatchList(),
-        playlists: storageService.getPlaylists(),
-        preferences: storageService.getPreferences(),
+      settings: storageService.getSettings(),
+      history: storageService.getHistory(),
+      watchlist: storageService.getWatchList(),
+      playlists: storageService.getPlaylists(),
+      preferences: storageService.getPreferences(),
+      searchKeywords: storageService.getSearchKeywords(),
+      searchMovies: storageService.getSearchMovies(),
     };
 
     try {
-        // Assumes table 'user_saves' exists with columns: user_id (uuid PK), data (jsonb), updated_at (timestamptz)
-        const { error } = await supabase.from('user_saves').upsert({
-            user_id: session.user.id,
-            data: payload,
-            updated_at: new Date().toISOString()
-        });
+      // Assumes table 'user_saves' exists with columns: user_id (uuid PK), data (jsonb), updated_at (timestamptz)
+      const { error } = await supabase.from('user_saves').upsert({
+        user_id: session.user.id,
+        data: payload,
+        updated_at: new Date().toISOString()
+      });
 
-        if (error) {
-            console.warn('Cloud Sync Push Error:', error.message);
-            // Handle Stale Token / Deleted User
-            if (error.message.includes("User from sub claim") || error.message.includes("JWT")) {
-                await storageService.logout();
-                window.location.reload();
-            }
-        } else {
-            console.log('Cloud Sync: Pushed');
+      if (error) {
+        console.warn('Cloud Sync Push Error:', error.message);
+        // Handle Stale Token / Deleted User
+        if (error.message.includes("User from sub claim") || error.message.includes("JWT")) {
+          await storageService.logout();
+          window.location.reload();
         }
+      } else {
+        console.log('Cloud Sync: Pushed');
+      }
     } catch (e) {
-        console.error('Cloud Sync Push Exception:', e);
+      console.error('Cloud Sync Push Exception:', e);
     }
   },
 
@@ -158,71 +162,73 @@ export const storageService = {
     if (!session?.user) return;
 
     try {
-        const { data, error } = await supabase
-            .from('user_saves')
-            .select('data')
-            .eq('user_id', session.user.id)
-            .single();
+      const { data, error } = await supabase
+        .from('user_saves')
+        .select('data')
+        .eq('user_id', session.user.id)
+        .single();
 
-        if (error) {
-             console.warn('Cloud Sync Pull Error:', error.message);
-             // Handle Stale Token / Deleted User
-             if (error.message.includes("User from sub claim") || error.message.includes("JWT")) {
-                await storageService.logout();
-                window.location.reload();
-             }
-             return;
+      if (error) {
+        console.warn('Cloud Sync Pull Error:', error.message);
+        // Handle Stale Token / Deleted User
+        if (error.message.includes("User from sub claim") || error.message.includes("JWT")) {
+          await storageService.logout();
+          window.location.reload();
         }
+        return;
+      }
 
-        if (data?.data) {
-            const { settings, history, watchlist, playlists, preferences } = data.data;
-            if (settings) localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
-            if (history) localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history));
-            if (watchlist) localStorage.setItem(STORAGE_KEY_WATCHLIST, JSON.stringify(watchlist));
-            if (playlists) localStorage.setItem(STORAGE_KEY_PLAYLISTS, JSON.stringify(playlists));
-            if (preferences) localStorage.setItem(STORAGE_KEY_PREFERENCES, JSON.stringify(preferences));
-            console.log('Cloud Sync: Pulled');
-        }
+      if (data?.data) {
+        const { settings, history, watchlist, playlists, preferences, searchKeywords, searchMovies } = data.data;
+        if (settings) localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+        if (history) localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history));
+        if (watchlist) localStorage.setItem(STORAGE_KEY_WATCHLIST, JSON.stringify(watchlist));
+        if (playlists) localStorage.setItem(STORAGE_KEY_PLAYLISTS, JSON.stringify(playlists));
+        if (preferences) localStorage.setItem(STORAGE_KEY_PREFERENCES, JSON.stringify(preferences));
+        if (searchKeywords) localStorage.setItem(STORAGE_KEY_SEARCH_KEYWORDS, JSON.stringify(searchKeywords));
+        if (searchMovies) localStorage.setItem(STORAGE_KEY_SEARCH_MOVIES, JSON.stringify(searchMovies));
+        console.log('Cloud Sync: Pulled');
+      }
     } catch (e) {
-        console.error('Cloud Sync Pull Exception:', e);
+      console.error('Cloud Sync Pull Exception:', e);
     }
   },
 
   initialize: async () => {
-     // Use getUser() to validate session with server. 
-     // getSession() only checks local storage which might be stale (e.g. user deleted).
-     const { data, error } = await supabase.auth.getUser();
-     
-     if (error || !data.user) {
-         // If network check fails due to invalid token/user, clear the session
-         // 'User from sub claim in JWT does not exist' will appear here if user was deleted
-         if (error?.message?.includes("User from sub claim") || error?.message?.includes("JWT")) {
-            console.log("Invalid session detected, logging out.");
-            await storageService.logout();
-         }
-         return;
-     }
+    // Use getUser() to validate session with server. 
+    // getSession() only checks local storage which might be stale (e.g. user deleted).
+    const { data, error } = await supabase.auth.getUser();
 
-     const sessionUser = data.user;
-     
-     // If we have a valid session, ensure local user reflects that
-     if (sessionUser) {
-         const current = storageService.getUser();
-         // Update local user info if it's missing or mismatched (e.g. was Guest before)
-         if (!current || current.email !== sessionUser.email || current.isGuest) {
-             const name = sessionUser.email?.split('@')[0] || 'User';
-             const user: UserProfile = {
-                name,
-                email: sessionUser.email,
-                avatar: `https://ui-avatars.com/api/?name=${name}&background=F3D360&color=000`,
-                joinedAt: Date.now(),
-                isGuest: false
-            };
-            localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
-         }
-         // Pull latest data
-         await storageService.syncPull();
-     }
+    if (error || !data.user) {
+      // If network check fails due to invalid token/user, clear the session
+      // 'User from sub claim in JWT does not exist' will appear here if user was deleted
+      if (error?.message?.includes("User from sub claim") || error?.message?.includes("JWT")) {
+        console.log("Invalid session detected, logging out.");
+        await storageService.logout();
+      }
+      return;
+    }
+
+    const sessionUser = data.user;
+
+    // If we have a valid session, ensure local user reflects that
+    if (sessionUser) {
+      const current = storageService.getUser();
+      // Update local user info if it's missing or mismatched (e.g. was Guest before)
+      if (!current || current.email !== sessionUser.email || current.isGuest) {
+        const name = sessionUser.email?.split('@')[0] || 'User';
+        const user: UserProfile = {
+          name,
+          email: sessionUser.email,
+          avatar: `https://ui-avatars.com/api/?name=${name}&background=F3D360&color=000`,
+          joinedAt: Date.now(),
+          isGuest: false
+        };
+        localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
+      }
+      // Pull latest data
+      await storageService.syncPull();
+    }
   },
 
   // --- Settings ---
@@ -295,11 +301,11 @@ export const storageService = {
   // Update saveProgress to accept categories from the MovieDetail object if present
   saveProgress: (movie: MovieBase, episode: EpisodeData, timestamp: number, duration: number) => {
     const history = storageService.getHistory();
-    
+
     // Extract categories if available (usually from MovieDetail)
     let categories = history[movie.slug]?.categories;
     if (movie.category && movie.category.length > 0) {
-        categories = movie.category;
+      categories = movie.category;
     }
 
     history[movie.slug] = {
@@ -351,14 +357,14 @@ export const storageService = {
   toggleWatchList: (movie: MovieBase) => {
     const list = storageService.getWatchList();
     const exists = list.find(m => m.slug === movie.slug);
-    
+
     let newList;
     if (exists) {
       newList = list.filter(m => m.slug !== movie.slug);
     } else {
       newList = [movie, ...list];
     }
-    
+
     localStorage.setItem(STORAGE_KEY_WATCHLIST, JSON.stringify(newList));
     debouncedSync();
     return !exists;
@@ -414,5 +420,58 @@ export const storageService = {
       localStorage.setItem(STORAGE_KEY_PLAYLISTS, JSON.stringify(playlists));
       debouncedSync();
     }
+  },
+
+  // --- Search History ---
+  getSearchKeywords: (): string[] => {
+    try {
+      const data = localStorage.getItem(STORAGE_KEY_SEARCH_KEYWORDS);
+      return data ? JSON.parse(data) : [];
+    } catch {
+      return [];
+    }
+  },
+
+  addSearchKeyword: (keyword: string) => {
+    if (!keyword.trim()) return;
+    const keywords = storageService.getSearchKeywords();
+    const filtered = keywords.filter(k => k.toLowerCase() !== keyword.toLowerCase());
+    const newList = [keyword, ...filtered].slice(0, 10);
+    localStorage.setItem(STORAGE_KEY_SEARCH_KEYWORDS, JSON.stringify(newList));
+    debouncedSync();
+  },
+
+  clearSearchKeywords: () => {
+    localStorage.removeItem(STORAGE_KEY_SEARCH_KEYWORDS);
+    debouncedSync();
+  },
+
+  removeSearchKeyword: (keyword: string) => {
+    const keywords = storageService.getSearchKeywords();
+    const newList = keywords.filter(k => k !== keyword);
+    localStorage.setItem(STORAGE_KEY_SEARCH_KEYWORDS, JSON.stringify(newList));
+    debouncedSync();
+  },
+
+  getSearchMovies: (): MovieBase[] => {
+    try {
+      const data = localStorage.getItem(STORAGE_KEY_SEARCH_MOVIES);
+      return data ? JSON.parse(data) : [];
+    } catch {
+      return [];
+    }
+  },
+
+  addSearchMovie: (movie: MovieBase) => {
+    const movies = storageService.getSearchMovies();
+    const filtered = movies.filter(m => m.slug !== movie.slug);
+    const newList = [movie, ...filtered].slice(0, 10);
+    localStorage.setItem(STORAGE_KEY_SEARCH_MOVIES, JSON.stringify(newList));
+    debouncedSync();
+  },
+
+  clearSearchMovies: () => {
+    localStorage.removeItem(STORAGE_KEY_SEARCH_MOVIES);
+    debouncedSync();
   }
 };
