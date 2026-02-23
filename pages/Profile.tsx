@@ -8,6 +8,7 @@ import { WatchHistoryItem, MovieBase, Playlist } from '../types';
 import Navigation from '../components/Navigation';
 import ContinueWatchingCard from '../components/ContinueWatchingCard';
 import MovieCard from '../components/MovieCard';
+import ConfirmModal from '../components/ConfirmModal';
 import Footer from '../components/Footer';
 import BackButton from '../components/BackButton';
 
@@ -28,6 +29,9 @@ const Profile: React.FC = () => {
   const [showCreatePlaylist, setShowCreatePlaylist] = useState(false);
   const [newPlaylistName, setNewPlaylistName] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
+
+  // History Removal
+  const [itemToRemove, setItemToRemove] = useState<WatchHistoryItem | null>(null);
 
   useEffect(() => {
     const currentUser = storageService.getUser();
@@ -63,6 +67,18 @@ const Profile: React.FC = () => {
     await storageService.syncPull();
     loadData();
     setTimeout(() => setIsSyncing(false), 1000);
+  };
+
+  const handleRemoveHistory = (e: React.MouseEvent, item: WatchHistoryItem) => {
+    setItemToRemove(item);
+  };
+
+  const confirmRemove = () => {
+    if (itemToRemove) {
+      storageService.removeFromHistory(itemToRemove.movie.slug);
+      loadData();
+      setItemToRemove(null);
+    }
   };
 
   const handleCreatePlaylist = (e: React.FormEvent) => {
@@ -127,10 +143,11 @@ const Profile: React.FC = () => {
         {history.length > 0 ? (
           <div className="space-y-3">
             {history.map((item) => (
-              <HistoryListItem key={item.movie._id} item={item} onRemove={() => {
-                storageService.clearHistory();
-                setHistory([]);
-              }} />
+              <HistoryListItem
+                key={item.movie._id}
+                item={item}
+                onRemove={handleRemoveHistory}
+              />
             ))}
           </div>
         ) : (
@@ -436,7 +453,11 @@ const Profile: React.FC = () => {
               </div>
               <div className="flex overflow-x-auto gap-3 pb-3 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
                 {history.slice(0, 6).map((item) => (
-                  <ContinueWatchingCard key={item.movie._id} item={item} />
+                  <ContinueWatchingCard
+                    key={item.movie._id}
+                    item={item}
+                    onRemove={handleRemoveHistory}
+                  />
                 ))}
               </div>
             </section>
@@ -480,6 +501,16 @@ const Profile: React.FC = () => {
 
         </div>
       </div>
+      {itemToRemove && (
+        <ConfirmModal
+          title="Xoá lịch sử?"
+          message={`Bạn có chắc chắn muốn xoá phim "${itemToRemove.movie.name}" khỏi lịch sử xem?`}
+          confirmLabel="Xoá"
+          isDestructive={true}
+          onConfirm={confirmRemove}
+          onCancel={() => setItemToRemove(null)}
+        />
+      )}
       <Footer />
     </div>
   );
@@ -533,24 +564,39 @@ interface HistoryListItemProps {
   onRemove: () => void;
 }
 
-const HistoryListItem: React.FC<HistoryListItemProps> = ({ item }) => {
+const HistoryListItem: React.FC<HistoryListItemProps> = ({ item, onRemove }) => {
   const progress = Math.round((item.timestamp / item.duration) * 100);
   const timeAgo = getRelativeTime(item.lastWatched);
 
   return (
-    <a href={`/#/movie/${item.movie.slug}`} className="flex gap-3 bg-[#1a1a1a]/60 rounded-xl p-3 border border-white/5 hover:border-primary/20 transition-colors">
-      <div className="relative w-24 h-14 rounded-lg overflow-hidden shrink-0 bg-surface">
-        <img src={getImageUrl(item.movie.poster_url || item.movie.thumb_url)} alt={item.movie.name} className="w-full h-full object-cover" />
-        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-white/20">
-          <div className="h-full bg-primary" style={{ width: `${progress}%` }} />
+    <div className="flex gap-3 bg-[#1a1a1a]/60 rounded-xl p-3 border border-white/5 hover:border-primary/20 transition-colors relative group">
+      <a href={`/#/movie/${item.movie.slug}`} className="flex-1 flex gap-3 min-w-0">
+        <div className="relative w-24 h-14 rounded-lg overflow-hidden shrink-0 bg-surface">
+          <img src={getImageUrl(item.movie.poster_url || item.movie.thumb_url)} alt={item.movie.name} className="w-full h-full object-cover opacity-80" />
+
+          {/* Individual Remove Button on Thumbnail */}
+          <button
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onRemove?.(e, item)
+            }}
+            className="absolute top-1 right-1 z-30 p-1 bg-black/60 backdrop-blur-md rounded-full text-white/70 hover:text-white hover:bg-red-500/80 transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100"
+          >
+            <X size={10} />
+          </button>
+
+          <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-white/20">
+            <div className="h-full bg-primary" style={{ width: `${progress}%` }} />
+          </div>
         </div>
-      </div>
-      <div className="flex-1 min-w-0">
-        <h3 className="text-white text-sm font-semibold truncate">{item.movie.name}</h3>
-        <p className="text-gray-500 text-xs truncate">{item.episode.name}</p>
-        <p className="text-gray-600 text-[11px] mt-1">{timeAgo} • {progress}% đã xem</p>
-      </div>
-    </a>
+        <div className="flex-1 min-w-0">
+          <h3 className="text-white text-sm font-semibold truncate group-hover:text-primary transition-colors">{item.movie.name}</h3>
+          <p className="text-gray-500 text-xs truncate">{item.episode.name}</p>
+          <p className="text-gray-600 text-[11px] mt-1">{timeAgo} • {progress}% đã xem</p>
+        </div>
+      </a>
+    </div>
   );
 };
 
