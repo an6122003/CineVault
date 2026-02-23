@@ -90,6 +90,15 @@ const AppRoutes = () => {
     setShowTerms(false);
   };
 
+  // 4. Scroll to top on route change
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: 'instant'
+    });
+  }, [location.pathname]);
+
   return (
     <div className="w-full min-h-screen bg-[#0a0a0a] relative text-white font-sans selection:bg-primary selection:text-black">
       {showTerms && <TermsModal onAccept={handleAcceptTerms} />}
