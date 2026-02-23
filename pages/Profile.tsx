@@ -11,6 +11,7 @@ import MovieCard from '../components/MovieCard';
 import ConfirmModal from '../components/ConfirmModal';
 import Footer from '../components/Footer';
 import BackButton from '../components/BackButton';
+import { SkeletonProfile } from '../components/Skeleton';
 
 // Sub-view type for the menu
 type SubView = null | 'watchlist' | 'history' | 'downloads' | 'ratings' | 'notifications' | 'help' | 'playlists' | 'playlist-detail';
@@ -29,6 +30,7 @@ const Profile: React.FC = () => {
   const [showCreatePlaylist, setShowCreatePlaylist] = useState(false);
   const [newPlaylistName, setNewPlaylistName] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   // History Removal
   const [itemToRemove, setItemToRemove] = useState<WatchHistoryItem | null>(null);
@@ -41,6 +43,7 @@ const Profile: React.FC = () => {
     }
     setUser(currentUser);
     loadData();
+    setLoading(false);
   }, [navigate, location]);
 
   const loadData = () => {
@@ -90,6 +93,15 @@ const Profile: React.FC = () => {
       setShowCreatePlaylist(false);
     }
   };
+
+  if (loading) return (
+    <div className="bg-background min-h-screen">
+      <Navigation showTopNav={false} />
+      <div className="pt-24">
+        <SkeletonProfile />
+      </div>
+    </div>
+  );
 
   if (!user) return null;
 

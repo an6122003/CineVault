@@ -9,6 +9,7 @@ import MovieCard from '../components/MovieCard';
 import Footer from '../components/Footer';
 import BackButton from '../components/BackButton';
 import { storageService } from '../services/storageService';
+import { SkeletonGrid } from '../components/Skeleton';
 
 const Search: React.FC = () => {
   const navigate = useNavigate();
@@ -128,11 +129,7 @@ const Search: React.FC = () => {
 
           <div className="mt-4 md:mt-8">
             {loading ? (
-              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
-                {[...Array(10)].map((_, i) => (
-                  <div key={i} className="aspect-[2/3] bg-surface-light/20 animate-pulse rounded-2xl"></div>
-                ))}
-              </div>
+              <SkeletonGrid items={12} />
             ) : query.trim().length > 1 ? (
               /* Search Results */
               <div>

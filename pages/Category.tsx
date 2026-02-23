@@ -8,6 +8,7 @@ import MovieCard from '../components/MovieCard';
 import Footer from '../components/Footer';
 
 import BackButton from '../components/BackButton';
+import { SkeletonGrid } from '../components/Skeleton';
 
 const Category: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -155,11 +156,7 @@ const Category: React.FC = () => {
 
         <div className="p-4 md:px-8 max-w-7xl mx-auto">
           {loading ? (
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
-              {[...Array(10)].map((_, i) => (
-                <div key={i} className="aspect-[2/3] bg-surface animate-pulse rounded-2xl"></div>
-              ))}
-            </div>
+            <SkeletonGrid items={12} />
           ) : (
             <>
               {movies.length > 0 ? (
