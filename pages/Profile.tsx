@@ -9,6 +9,7 @@ import Navigation from '../components/Navigation';
 import ContinueWatchingCard from '../components/ContinueWatchingCard';
 import MovieCard from '../components/MovieCard';
 import Footer from '../components/Footer';
+import BackButton from '../components/BackButton';
 
 // Sub-view type for the menu
 type SubView = null | 'watchlist' | 'history' | 'downloads' | 'ratings' | 'notifications' | 'help' | 'playlists' | 'playlist-detail';
@@ -85,9 +86,7 @@ const Profile: React.FC = () => {
       <div className="flex-1 pb-24 animate-fade-in">
         <div className="sticky top-0 z-40 bg-[#0a0a0a]/95 backdrop-blur-sm px-4 py-4 border-b border-white/5 md:pt-24">
           <div className="max-w-5xl mx-auto flex items-center gap-4">
-            <button onClick={() => { setSubView(null); setSelectedPlaylist(null); }} className="text-white hover:text-primary transition-colors p-1">
-              <ChevronLeft size={24} />
-            </button>
+            <BackButton onClick={() => { setSubView(null); setSelectedPlaylist(null); }} />
             <h1 className="text-xl font-bold text-white">{title}</h1>
           </div>
         </div>
@@ -289,10 +288,12 @@ const Profile: React.FC = () => {
         <div className="max-w-5xl mx-auto px-4 md:px-6">
 
           {/* ===== MOBILE PROFILE HEADER ===== */}
-          <div className="md:hidden relative pt-12 pb-6">
+          <div className="md:hidden relative pt-12 pb-6 font-sans">
             {/* Title bar */}
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center gap-4 mb-8">
+              <BackButton to="/" />
               <h1 className="text-2xl font-bold text-white">Hồ sơ</h1>
+              <div className="flex-1" />
               <button onClick={() => navigate('/settings')} className="p-2 text-gray-400 hover:text-primary transition-colors">
                 <SettingsIcon size={22} />
               </button>
@@ -348,6 +349,11 @@ const Profile: React.FC = () => {
           </div>
 
           {/* ===== DESKTOP PROFILE HEADER ===== */}
+          <div className="hidden md:flex items-center gap-4 mb-8">
+            <BackButton to="/" />
+            <h1 className="text-4xl font-black text-white">{t('nav_profile')}</h1>
+          </div>
+
           <div className="hidden md:flex items-center justify-between mb-10 p-8 bg-[#1a1a1a]/50 rounded-3xl border border-white/5">
             <div className="flex items-center gap-6">
               {/* Avatar with golden ring */}
