@@ -10,6 +10,7 @@ import MovieCard from '../components/MovieCard';
 import AddToPlaylistModal from '../components/AddToPlaylistModal';
 import Navigation from '../components/Navigation';
 import Footer from '../components/Footer';
+import { SkeletonDetail, SkeletonRow } from '../components/Skeleton';
 
 // Helper to extract YouTube ID
 const getYoutubeId = (url: string) => {
@@ -123,11 +124,7 @@ const Detail: React.FC = () => {
     };
 
     if (loading) {
-        return (
-            <div className="min-h-screen bg-background flex items-center justify-center">
-                <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-            </div>
-        );
+        return <SkeletonDetail />;
     }
 
     if (!movie) return <div className="text-white text-center pt-20">Movie not found</div>;
@@ -273,8 +270,8 @@ const Detail: React.FC = () => {
                                                 key={idx}
                                                 onClick={() => handleEpisodeClick(ep)}
                                                 className={`h-10 rounded-lg font-bold text-sm transition-all border ${isActive
-                                                        ? 'bg-primary text-black border-primary shadow-[0_0_10px_rgba(243,211,96,0.3)] scale-105 z-10'
-                                                        : 'bg-[#1a1a1a] text-gray-400 border-white/5 hover:bg-[#262626] hover:text-white'
+                                                    ? 'bg-primary text-black border-primary shadow-[0_0_10px_rgba(243,211,96,0.3)] scale-105 z-10'
+                                                    : 'bg-[#1a1a1a] text-gray-400 border-white/5 hover:bg-[#262626] hover:text-white'
                                                     }`}
                                             >
                                                 {epNum}

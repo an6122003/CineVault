@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Hls from 'hls.js';
-import { X, Play, Pause, List, RotateCcw, RotateCw, Settings as SettingsIcon, Check, Cast, Airplay, ChevronsLeft, ChevronsRight, Captions, Upload, Zap, Volume2, VolumeX, LogOut, Download, MoveVertical, Type, Sun, Moon, Maximize, Minimize, SkipForward, ArrowLeft } from 'lucide-react';
+import { X, Play, Pause, List, RotateCcw, RotateCw, Settings as SettingsIcon, Check, Cast, Airplay, ChevronsLeft, ChevronsRight, Captions, Upload, Zap, Volume2, VolumeX, LogOut, Download, MoveVertical, Type, Sun, Moon, Maximize, Minimize, SkipForward, ArrowLeft, Gauge, PictureInPicture2 } from 'lucide-react';
 import { EpisodeData, MovieBase, SubdlSubtitle, IntroDataResponse } from '../types';
 import { storageService } from '../services/storageService';
 import { t } from '../services/i18n';
@@ -137,7 +137,12 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const [hoverPos, setHoverPos] = useState<number | null>(null);
 
   // Menus
-  const [activeMenu, setActiveMenu] = useState<'none' | 'episodes' | 'quality' | 'subtitles'>('none');
+  const [activeMenu, setActiveMenu] = useState<'none' | 'episodes' | 'quality' | 'subtitles' | 'speed'>('none');
+  const [playbackSpeed, setPlaybackSpeed] = useState(1);
+  const [isPip, setIsPip] = useState(false);
+  const originalSpeedRef = useRef(1);
+  const isBoostingRef = useRef(false);
+  const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [showSeekAnim, setShowSeekAnim] = useState<'forward' | 'backward' | null>(null);
   const lastTapRef = useRef<{ time: number, side: 'left' | 'right' | 'center' } | null>(null);
@@ -268,6 +273,23 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       val: e.touches[0].clientX > window.innerWidth / 2 ? volume : brightness
     };
     isSwipingRef.current = false;
+
+    // Hold to speed up logic (2.0x) - standard 500ms
+    if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
+    holdTimerRef.current = setTimeout(() => {
+      if (!isSwipingRef.current && videoRef.current && !videoRef.current.paused) {
+        isBoostingRef.current = true;
+        originalSpeedRef.current = videoRef.current.playbackRate;
+        videoRef.current.playbackRate = 2.0;
+        setPlaybackSpeed(2.0);
+        setToastMessage(
+          <div className="flex items-center gap-1.5 opacity-80">
+            <Zap size={12} fill="currentColor" />
+            <span>2.0x Speed</span>
+          </div>
+        );
+      }
+    }, 500);
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
@@ -309,6 +331,24 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const handleTouchEnd = (e: React.TouchEvent) => {
     setIsDragging(false);
     isDraggingRef.current = false;
+
+    // Clear hold timer and restore speed if boosted
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+
+    if (isBoostingRef.current && videoRef.current) {
+      const targetSpeed = originalSpeedRef.current;
+      videoRef.current.playbackRate = targetSpeed;
+      setPlaybackSpeed(targetSpeed);
+      setToastMessage(null);
+      isBoostingRef.current = false;
+      // Consume the end event to prevent HUD toggle
+      isSwipingRef.current = false;
+      touchStartRef.current = null;
+      return;
+    }
 
     // Prevent synthesized click event on mobile
     if (e.cancelable) {
@@ -1292,7 +1332,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       )}
 
       {toastMessage && (
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-black/80 text-white px-5 py-3 rounded-2xl z-[60] animate-fade-in pointer-events-none font-bold backdrop-blur-md border border-white/10 flex items-center justify-center">
+        <div className="absolute top-8 md:top-12 left-1/2 -translate-x-1/2 bg-black/40 text-white px-4 py-2 rounded-full z-[60] animate-in fade-in slide-in-from-top-2 duration-300 pointer-events-none font-black text-[10px] md:text-xs backdrop-blur-md border border-white/5 flex items-center justify-center tracking-[0.2em] uppercase">
           {toastMessage}
         </div>
       )}
@@ -1405,6 +1445,23 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
             <button onClick={(e) => { e.stopPropagation(); setActiveMenu('subtitles'); }} className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition-all">
               <Captions size={20} className={currentSubtitle !== -1 ? 'text-primary' : 'text-white'} />
+            </button>
+
+            <button onClick={(e) => { e.stopPropagation(); setActiveMenu('speed'); }} className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition-all">
+              <Gauge size={20} className={playbackSpeed !== 1 ? 'text-primary' : 'text-white'} />
+            </button>
+
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                if (document.pictureInPictureEnabled && videoRef.current) {
+                  if (document.pictureInPictureElement) document.exitPictureInPicture();
+                  else videoRef.current.requestPictureInPicture().catch(console.error);
+                }
+              }}
+              className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition-all hidden md:flex"
+            >
+              <PictureInPicture2 size={20} />
             </button>
 
             <button onClick={(e) => { e.stopPropagation(); setActiveMenu('quality'); }} className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition-all">
@@ -1658,6 +1715,21 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   )}
                 </>
               )}
+
+              {activeMenu === 'speed' && [0.5, 0.75, 1, 1.25, 1.5, 2].map(speed => (
+                <button
+                  key={speed}
+                  onClick={() => {
+                    if (videoRef.current) videoRef.current.playbackRate = speed;
+                    setPlaybackSpeed(speed);
+                    setActiveMenu('none');
+                  }}
+                  className={`w-full text-left p-3.5 rounded-xl text-xs md:text-sm font-bold flex items-center justify-between transition-colors ${playbackSpeed === speed ? 'bg-primary text-black' : 'bg-surface text-white hover:bg-white/5'}`}
+                >
+                  <span>{speed === 1 ? 'Normal' : `${speed}x`}</span>
+                  {playbackSpeed === speed && <Check size={16} />}
+                </button>
+              ))}
             </div>
           </div>
         </div>

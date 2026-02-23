@@ -7,6 +7,7 @@ import Navigation from '../components/Navigation';
 import MovieCard from '../components/MovieCard';
 
 import BackButton from '../components/BackButton';
+import { SkeletonActor } from '../components/Skeleton';
 
 const ActorDetail: React.FC = () => {
   const { name } = useParams<{ name: string }>();
@@ -44,6 +45,13 @@ const ActorDetail: React.FC = () => {
   const profileImage = actorData?.profile_path
     ? `https://image.tmdb.org/t/p/h632${actorData.profile_path}`
     : `https://ui-avatars.com/api/?name=${encodeURIComponent(decodedName)}&background=random&size=256&font-size=0.35`;
+
+  if (loading) return (
+    <div className="bg-background min-h-screen">
+      <Navigation showTopNav={false} />
+      <SkeletonActor />
+    </div>
+  );
 
   return (
     <div className="bg-background min-h-screen">
@@ -100,28 +108,18 @@ const ActorDetail: React.FC = () => {
               Filmography
             </h2>
 
-            {loading ? (
-              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
-                {[...Array(5)].map((_, i) => (
-                  <div key={i} className="aspect-[2/3] bg-surface animate-pulse rounded-2xl"></div>
+            {movies.length > 0 ? (
+              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6 animate-in fade-in slide-in-from-bottom-4">
+                {movies.map((movie) => (
+                  <MovieCard key={movie._id} movie={movie} />
                 ))}
               </div>
             ) : (
-              <>
-                {movies.length > 0 ? (
-                  <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6 animate-in fade-in slide-in-from-bottom-4">
-                    {movies.map((movie) => (
-                      <MovieCard key={movie._id} movie={movie} />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-20 bg-surface/30 rounded-2xl border border-dashed border-white/5 flex flex-col items-center">
-                    <Film size={48} className="mb-4 opacity-20 text-primary" />
-                    <p className="text-gray-400 text-lg font-medium">No movies found in library for this person.</p>
-                    <p className="text-gray-600 text-sm mt-1">Try checking back later as our library updates.</p>
-                  </div>
-                )}
-              </>
+              <div className="text-center py-20 bg-surface/30 rounded-2xl border border-dashed border-white/5 flex flex-col items-center">
+                <Film size={48} className="mb-4 opacity-20 text-primary" />
+                <p className="text-gray-400 text-lg font-medium">No movies found in library for this person.</p>
+                <p className="text-gray-600 text-sm mt-1">Try checking back later as our library updates.</p>
+              </div>
             )}
           </div>
         </div>
