@@ -86,6 +86,11 @@ const Search: React.FC = () => {
     setRecentMovies([]);
   };
 
+  const handleRemoveRecentMovie = (e: React.MouseEvent, movie: MovieBase) => {
+    storageService.removeSearchMovie(movie.slug);
+    setRecentMovies(storageService.getSearchMovies());
+  };
+
   return (
     <div className="bg-background min-h-screen flex flex-col">
       <Navigation showTopNav={false} />
@@ -188,19 +193,19 @@ const Search: React.FC = () => {
                       {recentKeywords.map((kw, i) => (
                         <div
                           key={i}
-                          className="group flex items-center bg-surface-light/30 hover:bg-surface-light border border-white/5 rounded-2xl transition-all overflow-hidden"
+                          className="group flex items-center bg-white/5 hover:bg-white/10 border border-white/5 rounded-full transition-all"
                         >
                           <button
                             onClick={() => setQuery(kw)}
-                            className="pl-5 pr-3 py-3 text-sm font-bold text-gray-300 hover:text-white transition-all flex items-center gap-2"
+                            className="pl-4 pr-1 py-2 text-xs md:text-sm font-bold text-gray-300 hover:text-white transition-all"
                           >
                             {kw}
                           </button>
                           <button
                             onClick={(e) => removeKeyword(e, kw)}
-                            className="pr-4 py-3 text-gray-600 hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100"
+                            className="pr-3 pl-1 py-2 text-gray-500 hover:text-red-400 transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100"
                           >
-                            <X size={14} />
+                            <X size={14} strokeWidth={2.5} />
                           </button>
                         </div>
                       ))}
@@ -221,7 +226,10 @@ const Search: React.FC = () => {
                     <div className="flex overflow-x-auto gap-4 pb-4 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
                       {recentMovies.map(movie => (
                         <div key={movie._id} className="shrink-0 w-28 md:w-36 lg:w-40">
-                          <MovieCard movie={movie} />
+                          <MovieCard
+                            movie={movie}
+                            onRemove={handleRemoveRecentMovie}
+                          />
                         </div>
                       ))}
                     </div>

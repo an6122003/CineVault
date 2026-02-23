@@ -10,6 +10,7 @@ import Navigation from '../components/Navigation';
 import MovieRow from '../components/MovieRow';
 import AddToPlaylistModal from '../components/AddToPlaylistModal';
 import GenrePreferencesModal from '../components/GenrePreferencesModal';
+import ConfirmModal from '../components/ConfirmModal';
 import Footer from '../components/Footer';
 
 // Helper to extract YouTube ID
@@ -47,6 +48,9 @@ const Home: React.FC = () => {
 
   // Playlist Modal State
   const [playlistMovie, setPlaylistMovie] = useState<MovieBase | null>(null);
+
+  // History Removal State
+  const [itemToRemove, setItemToRemove] = useState<WatchHistoryItem | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
@@ -142,6 +146,20 @@ const Home: React.FC = () => {
     }
   };
 
+  const handleRemoveFromHistory = (e: React.MouseEvent, item: WatchHistoryItem) => {
+    setItemToRemove(item);
+  };
+
+  const confirmRemove = () => {
+    if (itemToRemove) {
+      storageService.removeFromHistory(itemToRemove.movie.slug);
+      setHistory(storageService.getRecentHistory());
+      setItemToRemove(null);
+      // Refresh recommendations as they depend on history
+      refreshRecommendations();
+    }
+  };
+
   useEffect(() => {
     const fetchHero = async () => {
       try {
@@ -232,6 +250,17 @@ const Home: React.FC = () => {
         <GenrePreferencesModal
           onClose={() => setShowPreferenceModal(false)}
           onUpdate={refreshRecommendations}
+        />
+      )}
+
+      {itemToRemove && (
+        <ConfirmModal
+          title="Remove from History?"
+          message={`Are you sure you want to remove "${itemToRemove.movie.name}" from your "Continue Watching" list? This cannot be undone.`}
+          confirmLabel="Remove"
+          isDestructive={true}
+          onConfirm={confirmRemove}
+          onCancel={() => setItemToRemove(null)}
         />
       )}
 
@@ -413,7 +442,11 @@ const Home: React.FC = () => {
               </h2>
               <div className="flex flex-nowrap overflow-x-auto pb-4 no-scrollbar scroll-touch gap-3">
                 {history.map((item) => (
-                  <ContinueWatchingCard key={item.movie._id} item={item} />
+                  <ContinueWatchingCard
+                    key={item.movie._id}
+                    item={item}
+                    onRemove={handleRemoveFromHistory}
+                  />
                 ))}
               </div>
             </section>
