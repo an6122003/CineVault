@@ -293,6 +293,15 @@ export const storageService = {
     debouncedSync();
   },
 
+  removeFromHistory: (movieSlug: string) => {
+    const history = storageService.getHistory();
+    if (history[movieSlug]) {
+      delete history[movieSlug];
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history));
+      debouncedSync();
+    }
+  },
+
   getWatchProgress: (movieSlug: string): WatchHistoryItem | null => {
     const history = storageService.getHistory();
     return history[movieSlug] || null;
@@ -472,6 +481,13 @@ export const storageService = {
 
   clearSearchMovies: () => {
     localStorage.removeItem(STORAGE_KEY_SEARCH_MOVIES);
+    debouncedSync();
+  },
+
+  removeSearchMovie: (movieSlug: string) => {
+    const movies = storageService.getSearchMovies();
+    const newList = movies.filter(m => m.slug !== movieSlug);
+    localStorage.setItem(STORAGE_KEY_SEARCH_MOVIES, JSON.stringify(newList));
     debouncedSync();
   }
 };
