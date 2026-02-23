@@ -65,9 +65,16 @@ const MovieCard: React.FC<MovieCardProps> = ({ movie, className = '', onRemove }
           </button>
         )}
 
-        {/* Badge */}
-        <div className="absolute top-1.5 left-1.5 bg-primary text-black text-[9px] md:text-[10px] font-black px-1.5 py-0.5 rounded shadow-md">
-          HD
+        {/* Badges */}
+        <div className="absolute top-1.5 left-1.5 flex flex-col gap-1 pointer-events-none">
+          <div className="bg-primary text-black text-[9px] md:text-[10px] font-black px-1.5 py-0.5 rounded shadow-md uppercase">
+            {movie.quality || 'HD'}
+          </div>
+          {(movie.lang?.toLowerCase().includes('thuyết minh') || movie.lang?.toLowerCase().includes('dub')) && (
+            <div className="bg-[#E50914] text-white text-[9px] md:text-[10px] font-black px-1.5 py-0.5 rounded shadow-md uppercase border border-white/10">
+              TM
+            </div>
+          )}
         </div>
 
         {/* Play Icon Overlay */}
