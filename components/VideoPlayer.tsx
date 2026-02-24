@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Hls from 'hls.js';
-import { X, Play, Pause, List, RotateCcw, RotateCw, Settings as SettingsIcon, Check, Cast, Airplay, ChevronsLeft, ChevronsRight, Captions, Upload, Zap, Volume2, VolumeX, LogOut, Download, MoveVertical, Type, Sun, Moon, Maximize, Minimize, SkipForward, ArrowLeft, Gauge, PictureInPicture2 } from 'lucide-react';
+import { X, Play, Pause, List, RotateCcw, RotateCw, Settings as SettingsIcon, Check, Cast, Airplay, ChevronsLeft, ChevronsRight, Captions, Upload, Zap, Volume2, VolumeX, LogOut, Download, MoveVertical, Type, Sun, Moon, Maximize, Minimize, SkipForward, ArrowLeft, Gauge, PictureInPicture2, Share2, ChevronRight } from 'lucide-react';
 import { EpisodeData, MovieBase, SubdlSubtitle, IntroDataResponse } from '../types';
 import { storageService } from '../services/storageService';
 import { t } from '../services/i18n';
@@ -98,6 +98,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   // Refs for audio state
   const volumeRef = useRef(volume);
   const isMutedRef = useRef(isMuted);
+  const isMobile = typeof window !== 'undefined' ? window.innerWidth < 1024 : false;
 
   // Wake Lock Ref
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
@@ -113,6 +114,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   const [subScale, setSubScale] = useState(1);
   const [subOffset, setSubOffset] = useState(0);
+  const [subDelay, setSubDelay] = useState(0);
+  const [subBgOpacity, setSubBgOpacity] = useState(0.5);
   const currentCustomSubtitleRef = useRef<{ url: string, label: string, lang: string } | null>(null);
   const activeCustomTrackObjRef = useRef<TextTrack | null>(null);
 
@@ -139,6 +142,11 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   // Menus
   const [activeMenu, setActiveMenu] = useState<'none' | 'episodes' | 'quality' | 'subtitles' | 'speed'>('none');
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
+
+  const [autoPlayCountdown, setAutoPlayCountdown] = useState<number | null>(null);
+  const [hasDismissedAutoPlay, setHasDismissedAutoPlay] = useState(false);
+  const [stallCount, setStallCount] = useState(0);
+  const autoPlayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isPip, setIsPip] = useState(false);
   const originalSpeedRef = useRef(1);
   const isBoostingRef = useRef(false);
@@ -174,12 +182,13 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   const isCredits = skipData?.credits?.start_ms && (currentTime >= (skipData.credits.start_ms / 1000));
   const isNearEnd = duration > 0 && (duration - currentTime <= 60);
+  const isEndsVerySoon = duration > 0 && (duration - currentTime <= 15);
   const showNextEpisodePrompt = nextEpisode && (isCredits || isNearEnd);
 
   // -- Implement Missing Functions --
 
-  const resetControlsTimeout = useCallback(() => {
-    setShowControls(true);
+  const resetControlsTimeout = useCallback((show = true) => {
+    if (show) setShowControls(true);
     if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
     controlsTimeoutRef.current = setTimeout(() => {
       if (!isUIHovered && activeMenu === 'none' && !isDraggingRef.current) {
@@ -260,7 +269,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
     videoRef.current.currentTime = target;
     setCurrentTime(target);
-    resetControlsTimeout();
+    resetControlsTimeout(false);
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -392,7 +401,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
           // If we are showing controls, start the timeout
           if (!showControls) resetControlsTimeout();
           singleTapTimeoutRef.current = null;
-        }, 250);
+        }, 350);
       }
     }
 
@@ -470,6 +479,15 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     };
   }, [isPlaying]);
 
+  useEffect(() => {
+    if (autoPlayCountdown !== null && autoPlayCountdown > 0) {
+      const timer = setTimeout(() => setAutoPlayCountdown(prev => (prev !== null ? prev - 1 : null)), 1000);
+      return () => clearTimeout(timer);
+    } else if (autoPlayCountdown === 0 && nextEpisode) {
+      onEpisodeChange(nextEpisode);
+    }
+  }, [autoPlayCountdown, nextEpisode]);
+
   const handleSkipIntro = () => {
     if (skipData?.intro?.end_ms && videoRef.current) {
       videoRef.current.currentTime = (skipData.intro.end_ms / 1000) + 1;
@@ -497,6 +515,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     activeCustomTrackObjRef.current = null;
     setSubtitleTracks([]);
     setCurrentSubtitle(-1);
+    setAutoPlayCountdown(null);
+    setHasDismissedAutoPlay(false);
   }, [episode.slug]);
 
   useEffect(() => {
@@ -721,20 +741,24 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   }, [movie, episode, settings.subdlApiKey, episodeList.length]);
 
   const applySubtitleOffsets = (track: HTMLTrackElement) => {
-    if (skipRangesRef.current.length === 0 || !track.track || !track.track.cues) return;
+    if (!track.track || !track.track.cues) return;
 
     const cues = track.track.cues;
     if (cues.length === 0) return;
 
     const ranges = [...skipRangesRef.current].sort((a, b) => a.start - b.start);
 
-    let modifiedCount = 0;
     for (let i = 0; i < cues.length; i++) {
       const cue = cues[i];
-      let offset = 0;
-      let cleanStartTime = cue.startTime;
 
-      if ((cue as any)._hasAdOffset) continue;
+      // Store original times if not already stored
+      if ((cue as any)._origStart === undefined) {
+        (cue as any)._origStart = cue.startTime;
+        (cue as any)._origEnd = cue.endTime;
+      }
+
+      let offset = subDelay;
+      const cleanStartTime = (cue as any)._origStart;
 
       for (const range of ranges) {
         if (range.start <= cleanStartTime + offset) {
@@ -742,12 +766,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         }
       }
 
-      if (offset > 0) {
-        cue.startTime += offset;
-        cue.endTime += offset;
-        (cue as any)._hasAdOffset = true;
-        modifiedCount++;
-      }
+      cue.startTime = (cue as any)._origStart + offset;
+      cue.endTime = (cue as any)._origEnd + offset;
     }
   };
 
@@ -1003,6 +1023,17 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 hls.destroy();
                 break;
             }
+          } else if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+            setStallCount(prev => {
+              const next = prev + 1;
+              if (next >= 3 && hls.currentLevel > 0) {
+                hls.currentLevel = Math.max(0, hls.currentLevel - 1);
+                setToastMessage("Network Unstable: Reducing quality...");
+                setTimeout(() => setToastMessage(null), 3000);
+                return 0;
+              }
+              return next;
+            });
           }
         });
 
@@ -1182,14 +1213,14 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     <div
       ref={containerRef}
       className={`${isInline ? 'relative w-full aspect-video bg-black rounded-xl overflow-hidden shadow-2xl' : 'fixed inset-0 z-50 bg-black'} flex items-center justify-center`}
-      onMouseMove={resetControlsTimeout}
+      onMouseMove={() => { if (!isMobile) resetControlsTimeout(); }}
     >
       <style>
         {`
           video::cue {
             font-size: ${subScale}em !important;
             text-shadow: 2px 2px 4px black;
-            background-color: rgba(0,0,0,0.5) !important;
+            background-color: rgba(0,0,0,${subBgOpacity}) !important;
           }
           video::-webkit-media-text-track-display {
              transform: translateY(${subOffset}%);
@@ -1269,13 +1300,30 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   }
                 }
               }
+              const d = videoRef.current.duration || 0;
+              const isCreditsLocal = skipData?.credits?.start_ms && (t >= (skipData.credits.start_ms / 1000));
+              const isEndsVerySoonLocal = d > 0 && (d - t <= 15);
+              const isNearEndLocal = d > 0 && (d - t <= 60);
+              const showNextPromptLocal = nextEpisode && (isCreditsLocal || isNearEndLocal);
+
+              if (showNextPromptLocal && !autoPlayCountdown && !hasDismissedAutoPlay && settings.autoplay) {
+                // Only start the automatic countdown if we are in credits or very near the actual end
+                if (isCreditsLocal || isEndsVerySoonLocal) {
+                  setAutoPlayCountdown(10);
+                }
+              } else if (!showNextPromptLocal) {
+                setAutoPlayCountdown(null);
+              }
               setCurrentTime(t);
               setDuration(videoRef.current.duration || 0);
               if (Math.floor(t) % 10 === 0) storageService.saveProgress(movie, episode, t, videoRef.current.duration || 0);
             }
           }} onEnded={() => {
             setIsPlaying(false);
-            if (nextEpisode && settings.autoplay) onEpisodeChange(nextEpisode);
+            if (nextEpisode && settings.autoplay) {
+              if (autoPlayCountdown !== null) setAutoPlayCountdown(0);
+              else onEpisodeChange(nextEpisode);
+            }
             else setShowControls(true);
           }} playsInline crossOrigin="anonymous">
         </video>
@@ -1375,15 +1423,68 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       </div>
 
       {/* Next Episode Prompt Overlay */}
-      {showNextEpisodePrompt && (
-        <div className="absolute bottom-20 right-4 md:bottom-24 md:right-12 z-40 animate-in slide-in-from-right fade-in duration-500">
-          <button
-            onClick={(e) => { e.stopPropagation(); if (nextEpisode) onEpisodeChange(nextEpisode); }}
-            className="bg-white text-black px-5 py-3 rounded-xl font-bold flex items-center gap-2 shadow-xl hover:scale-105 transition-transform"
+      {showNextEpisodePrompt && nextEpisode && (
+        <div
+          className={`absolute transition-all duration-500 z-40 animate-in slide-in-from-right fade-in 
+            ${showControls ? 'bottom-32 md:bottom-40' : 'bottom-20 md:bottom-24'} 
+            right-4 md:right-8`}
+        >
+          <div
+            onClick={() => { if (autoPlayCountdown === null) onEpisodeChange(nextEpisode); }}
+            className={`
+              ${autoPlayCountdown !== null
+                ? 'bg-black/80 p-4 md:p-5 rounded-2xl flex-col items-end w-[220px] md:w-[280px]'
+                : 'bg-black/40 hover:bg-black/60 p-1.5 md:p-2 pr-3 md:pr-4 rounded-full flex-row items-center gap-3 md:gap-4 cursor-pointer group'} 
+              backdrop-blur-xl border border-white/10 flex shadow-2xl transition-all duration-500 relative
+            `}
           >
-            <span>Next Episode</span>
-            <SkipForward size={20} fill="black" />
-          </button>
+            {/* Main Content Area */}
+            <div className={`flex items-center gap-4 ${autoPlayCountdown !== null ? 'w-full mb-3' : ''}`}>
+              {autoPlayCountdown !== null ? (
+                <div className="relative w-12 h-12 flex items-center justify-center bg-white/5 rounded-full border border-white/10 shrink-0">
+                  <svg className="absolute inset-0 w-full h-full -rotate-90">
+                    <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" strokeWidth="3" className="text-white/10" />
+                    <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray="125.6" strokeDashoffset={125.6 - (125.6 * (autoPlayCountdown / 10))} className="text-primary transition-all duration-1000 linear" />
+                  </svg>
+                  <span className="text-lg font-black text-white z-10">{autoPlayCountdown}</span>
+                </div>
+              ) : (
+                <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-black shadow-lg shadow-primary/20 group-hover:scale-110 transition-transform">
+                  <Play size={16} fill="black" />
+                </div>
+              )}
+
+              <div className={autoPlayCountdown !== null ? 'flex-1 text-right' : 'flex flex-col'}>
+                <p className={`${autoPlayCountdown !== null ? 'text-[9px] md:text-[10px] mb-1' : 'text-[8px]'} font-black text-primary uppercase tracking-widest`}>
+                  {autoPlayCountdown !== null ? 'Up Next' : 'Next Episode'}
+                </p>
+                <p className={`text-white font-bold ${autoPlayCountdown !== null ? 'text-sm md:text-base' : 'text-[10px] md:text-xs'} line-clamp-1`}>
+                  {nextEpisode.name}
+                </p>
+              </div>
+            </div>
+
+            {/* Action Buttons (Only for active countdown) */}
+            {autoPlayCountdown !== null ? (
+              <div className="flex items-center gap-3 w-full">
+                <button
+                  onClick={(e) => { e.stopPropagation(); setAutoPlayCountdown(null); setHasDismissedAutoPlay(true); }}
+                  className="flex-1 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white text-xs font-black transition-all"
+                >
+                  Skip Auto-play
+                </button>
+                <button
+                  onClick={(e) => { e.stopPropagation(); onEpisodeChange(nextEpisode); }}
+                  className="flex-[1.5] bg-primary hover:bg-yellow-400 text-black py-3 rounded-xl font-black flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95"
+                >
+                  <Play size={16} fill="black" />
+                  <span>Play Now</span>
+                </button>
+              </div>
+            ) : (
+              <SkipForward size={16} className="text-white/30 group-hover:text-white group-hover:translate-x-1 transition-all" />
+            )}
+          </div>
         </div>
       )}
 
@@ -1403,19 +1504,21 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
             </button>
           </div>
 
-          {/* Center: Title */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10 px-16">
-            <div className="text-center overflow-hidden">
-              <h3 className="text-white font-bold text-xs md:text-lg truncate uppercase tracking-wider leading-tight drop-shadow-md max-w-[50vw] md:max-w-md mx-auto">{movie.name}</h3>
-              <p className="text-primary text-[10px] md:text-sm font-medium drop-shadow-md truncate">{episode.name}</p>
-            </div>
+          {/* Center: Title (Responsive flex instead of absolute) */}
+          <div className="flex-1 flex flex-col items-center justify-center min-w-0 px-2 select-none">
+            <h3 className="text-white font-bold text-[10px] md:text-lg truncate uppercase tracking-wider leading-tight drop-shadow-md w-full text-center">
+              {movie.name}
+            </h3>
+            <p className="text-primary text-[9px] md:text-sm font-medium drop-shadow-md truncate w-full text-center">
+              Tập {episode.name.replace(/[^0-9]/g, '') || episode.name}
+            </p>
           </div>
 
           {/* Right: Actions */}
           <div className="z-20 flex items-center gap-2 md:gap-4">
-            {/* Volume Control */}
+            {/* Volume Control - Desktop Only */}
             <div
-              className="relative flex items-center group/volume"
+              className="hidden md:flex relative items-center group/volume"
               onMouseEnter={() => setShowVolumeSlider(true)}
               onMouseLeave={() => setShowVolumeSlider(false)}
             >
@@ -1441,6 +1544,22 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
             <button onClick={(e) => { e.stopPropagation(); handleCast(); }} className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center hover:bg-white/20 transition-all ${castAvailable || airPlayAvailable ? 'bg-white/10 text-white' : 'hidden'}`}>
               {airPlayAvailable ? <Airplay size={20} /> : <Cast size={20} className={`${isCasting ? "text-primary" : "text-white"}`} />}
+            </button>
+
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                const url = new URL(window.location.href);
+                url.searchParams.set('ep', episode.slug);
+                url.searchParams.set('t', Math.floor(currentTime).toString());
+                navigator.clipboard.writeText(url.toString());
+                setToastMessage("Link copied with timestamp!");
+                setTimeout(() => setToastMessage(null), 2000);
+              }}
+              className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/10 text-white hidden md:flex items-center justify-center hover:bg-white/20 transition-all"
+              title="Copy link at current time"
+            >
+              <Share2 size={20} />
             </button>
 
             <button onClick={(e) => { e.stopPropagation(); setActiveMenu('subtitles'); }} className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition-all">
@@ -1640,6 +1759,21 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-xs text-gray-400">
+                        <span className="flex items-center gap-1"><Sun size={12} /> Bg Opacity</span>
+                        <span>{Math.round(subBgOpacity * 100)}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.1"
+                        value={subBgOpacity}
+                        onChange={(e) => setSubBgOpacity(parseFloat(e.target.value))}
+                        className="w-full h-1 bg-white/20 rounded-full appearance-none cursor-pointer"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-xs text-gray-400">
                         <span className="flex items-center gap-1"><MoveVertical size={12} /> Position (Vertical)</span>
                         <span>{subOffset}%</span>
                       </div>
@@ -1656,6 +1790,29 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
                         <span>Upper</span>
                         <span>Lower</span>
                       </div>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-xs text-gray-400">
+                        <span className="flex items-center gap-1"><RotateCcw size={12} /> Sync Delay (seconds)</span>
+                        <span className={subDelay !== 0 ? 'text-primary' : ''}>{subDelay > 0 ? '+' : ''}{subDelay.toFixed(1)}s</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="-5"
+                        max="5"
+                        step="0.1"
+                        value={subDelay}
+                        onChange={(e) => {
+                          const val = parseFloat(e.target.value);
+                          setSubDelay(val);
+                          // Re-apply to all tracks
+                          if (videoRef.current) {
+                            const tracks = videoRef.current.querySelectorAll('track');
+                            tracks.forEach(t => applySubtitleOffsets(t));
+                          }
+                        }}
+                        className="w-full h-1 bg-white/20 rounded-full appearance-none cursor-pointer"
+                      />
                     </div>
                   </div>
 

@@ -265,6 +265,11 @@ export const storageService = {
     }
   },
 
+  savePreferences: (prefs: UserPreferences) => {
+    localStorage.setItem(STORAGE_KEY_PREFERENCES, JSON.stringify(prefs));
+    debouncedSync();
+  },
+
   toggleGenrePreference: (genreSlug: string): UserPreferences => {
     const prefs = storageService.getPreferences();
     if (prefs.likedGenres.includes(genreSlug)) {
