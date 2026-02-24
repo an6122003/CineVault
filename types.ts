@@ -7,6 +7,8 @@ export interface MovieBase {
   thumb_url: string;
   poster_url: string;
   year: number;
+  quality?: string;
+  lang?: string;
   category?: { id: string; name: string; slug: string }[]; // Added optional category for Base
 }
 
