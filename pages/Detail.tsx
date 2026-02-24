@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Share2, Heart, Download, Play, Pause, Volume2, VolumeX, ListPlus, Clock, Users, Star, Flag, MessageSquare, ThumbsUp, Send } from 'lucide-react';
 import { movieService, getImageUrl } from '../services/movieService';
 import { storageService } from '../services/storageService';
@@ -25,6 +25,7 @@ import BackButton from '../components/BackButton';
 const Detail: React.FC = () => {
     const { slug } = useParams<{ slug: string }>();
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     const [movie, setMovie] = useState<MovieDetail | null>(null);
     const [episodes, setEpisodes] = useState<ServerData[]>([]);
     const [recommendations, setRecommendations] = useState<MovieBase[]>([]);
@@ -53,6 +54,7 @@ const Detail: React.FC = () => {
     });
 
     const settings = storageService.getSettings();
+    const currentEpisodes = episodes[0]?.server_data || [];
 
     useEffect(() => {
         const media = window.matchMedia('(min-width: 1024px) and (hover: hover)');
@@ -102,6 +104,29 @@ const Detail: React.FC = () => {
         fetchDetail();
     }, [slug]);
 
+    // Handle Timestamped Link (e.g. ?t=120&ep=tap-1)
+    useEffect(() => {
+        if (!movie || episodes.length === 0 || selectedEpisode) return;
+
+        const timeParam = searchParams.get('t');
+        const episodeParam = searchParams.get('ep');
+
+        if (timeParam || episodeParam) {
+            let targetEp = currentEpisodes[0];
+
+            if (episodeParam) {
+                const found = currentEpisodes.find(e => e.slug === episodeParam);
+                if (found) targetEp = found;
+            }
+
+            const startTime = timeParam ? parseInt(timeParam) : 0;
+
+            // Set mode and trigger player
+            setPlayerMode(isDesktop ? 'desktop' : 'mobile');
+            setSelectedEpisode({ data: targetEp, start: startTime });
+        }
+    }, [movie, episodes, searchParams, isDesktop, selectedEpisode]);
+
     useEffect(() => {
         if (!trailerId || settings.performanceMode === 'light') return;
         const timer = setTimeout(() => setShowTrailer(true), 10000);
@@ -112,6 +137,30 @@ const Detail: React.FC = () => {
         if (!movie) return;
         const newState = storageService.toggleWatchList(movie);
         setIsFavorite(newState);
+    };
+
+    const [toast, setToast] = useState<string | null>(null);
+
+    const handleShare = async () => {
+        const url = window.location.href;
+        const title = movie?.name || 'Lọ Phim';
+        const text = `Watch ${title} on Lọ Phim`;
+
+        if (navigator.share) {
+            try {
+                await navigator.share({ title, text, url });
+            } catch (err) {
+                console.error('Share failed:', err);
+            }
+        } else {
+            try {
+                await navigator.clipboard.writeText(url);
+                setToast("Link copied to clipboard!");
+                setTimeout(() => setToast(null), 2000);
+            } catch (err) {
+                console.error('Clipboard failed:', err);
+            }
+        }
     };
 
     const handleDownload = () => {
@@ -129,7 +178,7 @@ const Detail: React.FC = () => {
 
     if (!movie) return <div className="text-white text-center pt-20">Movie not found</div>;
 
-    const currentEpisodes = episodes.length > 0 ? episodes[0].server_data : [];
+
     const history = storageService.getWatchProgress(movie.slug);
     const lastEpisodeSlug = history?.episode?.slug;
 
@@ -232,7 +281,7 @@ const Detail: React.FC = () => {
                                                 <ListPlus size={18} />
                                                 {t('detail_playlist_add')}
                                             </button>
-                                            <button className="flex items-center gap-2 bg-[#262626] hover:bg-[#333] px-5 py-3 rounded-lg text-white font-bold transition-colors border border-white/5">
+                                            <button onClick={handleShare} className="flex items-center gap-2 bg-[#262626] hover:bg-[#333] px-5 py-3 rounded-lg text-white font-bold transition-colors border border-white/5">
                                                 <Share2 size={18} />
                                                 {t('detail_share')}
                                             </button>
@@ -462,6 +511,9 @@ const Detail: React.FC = () => {
                         <button onClick={() => setShowPlaylistModal(true)} className="w-9 h-9 md:w-12 md:h-12 rounded-full bg-black/30 backdrop-blur-md flex items-center justify-center text-white hover:bg-white/20">
                             <ListPlus size={18} className="md:w-6 md:h-6" />
                         </button>
+                        <button onClick={handleShare} className="w-9 h-9 md:w-12 md:h-12 rounded-full bg-black/30 backdrop-blur-md flex items-center justify-center text-white hover:bg-white/20">
+                            <Share2 size={18} className="md:w-6 md:h-6" />
+                        </button>
                     </div>
                 </div>
 
@@ -477,6 +529,13 @@ const Detail: React.FC = () => {
     return (
         <div className="bg-background min-h-screen flex flex-col">
             <Navigation showTopNav={false} />
+
+            {/* Toast Notification */}
+            {toast && (
+                <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[100] bg-primary text-black px-6 py-3 rounded-xl font-bold shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-300">
+                    {toast}
+                </div>
+            )}
 
             {showPlaylistModal && movie && (
                 <AddToPlaylistModal

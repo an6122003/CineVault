@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { LogOut, Clock, Film, List, Settings as SettingsIcon, Plus, ChevronLeft, ChevronRight, Trash2, Cloud, RefreshCw, AlertCircle, Heart, Key, Download, Bookmark, History, Star, HelpCircle, Bell, User, CheckCircle2, X } from 'lucide-react';
+import { LogOut, Clock, Film, List, Settings as SettingsIcon, Plus, ChevronLeft, ChevronRight, Trash2, Cloud, RefreshCw, AlertCircle, Heart, Key, Download, Bookmark, History, Star, HelpCircle, Bell, User, CheckCircle2, X, MessageSquare } from 'lucide-react';
 import { storageService, UserProfile, UserPreferences } from '../services/storageService';
 import { t } from '../services/i18n';
 import { movieService, getImageUrl, CATEGORIES } from '../services/movieService';
@@ -12,9 +12,11 @@ import ConfirmModal from '../components/ConfirmModal';
 import Footer from '../components/Footer';
 import BackButton from '../components/BackButton';
 import { SkeletonProfile } from '../components/Skeleton';
+import TasteProfileModal from '../components/TasteProfileModal';
+import FeedbackModal from '../components/FeedbackModal';
 
 // Sub-view type for the menu
-type SubView = null | 'watchlist' | 'history' | 'downloads' | 'ratings' | 'notifications' | 'help' | 'playlists' | 'playlist-detail';
+type SubView = null | 'watchlist' | 'history' | 'downloads' | 'notifications' | 'help' | 'playlists' | 'playlist-detail';
 
 const Profile: React.FC = () => {
   const navigate = useNavigate();
@@ -34,6 +36,8 @@ const Profile: React.FC = () => {
 
   // History Removal
   const [itemToRemove, setItemToRemove] = useState<WatchHistoryItem | null>(null);
+  const [showPreferences, setShowPreferences] = useState(false);
+  const [showFeedback, setShowFeedback] = useState(false);
 
   useEffect(() => {
     const currentUser = storageService.getUser();
@@ -178,34 +182,7 @@ const Profile: React.FC = () => {
     );
   }
 
-  // -- Ratings sub-view --
-  if (subView === 'ratings') {
-    return (
-      <SubViewWrapper title="Tùy chọn sở thích">
-        <div className="space-y-6">
-          <p className="text-gray-400 text-sm">Chọn thể loại bạn yêu thích để nhận gợi ý phim phù hợp hơn.</p>
-          <div className="flex flex-wrap gap-3">
-            {CATEGORIES.map(cat => {
-              const isSelected = preferences.likedGenres.includes(cat.slug);
-              return (
-                <button
-                  key={cat.slug}
-                  onClick={() => {
-                    const newPrefs = storageService.toggleGenrePreference(cat.slug);
-                    setPreferences(newPrefs);
-                  }}
-                  className={`px-4 py-2.5 rounded-xl text-sm font-bold border transition-all duration-300 flex items-center gap-2 ${isSelected ? 'bg-primary text-black border-primary shadow-lg shadow-primary/20' : 'bg-surface-light/50 text-gray-400 border-white/10 hover:bg-white/10 hover:text-white'}`}
-                >
-                  {isSelected && <Heart size={14} fill="black" />}
-                  {cat.name}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </SubViewWrapper>
-    );
-  }
+
 
   // -- Notifications sub-view --
   if (subView === 'notifications') {
@@ -363,7 +340,7 @@ const Profile: React.FC = () => {
               <div className="flex gap-3 w-full max-w-xs">
                 <div className="flex-1 bg-[#1a1a1a] rounded-2xl py-3 flex flex-col items-center border border-white/5">
                   <span className="text-primary font-bold text-lg">{history.length}</span>
-                  <span className="text-gray-500 text-[10px] mt-0.5">Xem thốt</span>
+                  <span className="text-gray-500 text-[10px] mt-0.5">Lịch sử</span>
                 </div>
                 <div className="flex-1 bg-[#1a1a1a] rounded-2xl py-3 flex flex-col items-center border border-white/5">
                   <span className="text-white font-bold text-lg">{watchList.length}</span>
@@ -410,7 +387,7 @@ const Profile: React.FC = () => {
             </div>
             <div className="flex items-center gap-8">
               <div className="flex gap-6 text-center">
-                <div><span className="block text-2xl font-bold text-primary">{history.length}</span><span className="text-xs text-gray-500">Xem thốt</span></div>
+                <div><span className="block text-2xl font-bold text-primary">{history.length}</span><span className="text-xs text-gray-500">Lịch sử</span></div>
                 <div><span className="block text-2xl font-bold text-white">{watchList.length}</span><span className="text-xs text-gray-500">Danh sách</span></div>
                 <div><span className="block text-2xl font-bold text-white">{playlists.length}</span><span className="text-xs text-gray-500">Playlists</span></div>
               </div>
@@ -482,13 +459,14 @@ const Profile: React.FC = () => {
               <MenuItem icon={<Bookmark size={18} />} label="Danh sách của tôi" count={watchList.length} onClick={() => setSubView('watchlist')} />
               <MenuItem icon={<History size={18} />} label="Lịch sử xem" count={history.length} onClick={() => setSubView('history')} border />
               <MenuItem icon={<Download size={18} />} label="Tải xuống" onClick={() => setSubView('downloads')} border />
-              <MenuItem icon={<Star size={18} />} label="Tùy chọn sở thích" onClick={() => setSubView('ratings')} border />
+              <MenuItem icon={<Star size={18} />} label="Tùy chọn sở thích" onClick={() => setShowPreferences(true)} border />
             </div>
 
             {/* Secondary menu group */}
             <div className="bg-[#1a1a1a]/60 border border-white/5 rounded-2xl overflow-hidden mb-4">
               <MenuItem icon={<Bell size={18} />} label="Thông báo" onClick={() => setSubView('notifications')} />
               <MenuItem icon={<HelpCircle size={18} />} label="Trung tâm trợ giúp" onClick={() => setSubView('help')} border />
+              <MenuItem icon={<MessageSquare size={18} />} label="Góp ý & Báo lỗi" onClick={() => setShowFeedback(true)} border />
               <MenuItem icon={<SettingsIcon size={18} />} label="Cài đặt ứng dụng" onClick={() => navigate('/settings')} border />
             </div>
 
@@ -513,6 +491,20 @@ const Profile: React.FC = () => {
 
         </div>
       </div>
+
+      {showFeedback && (
+        <FeedbackModal onClose={() => setShowFeedback(false)} />
+      )}
+
+      {showPreferences && (
+        <TasteProfileModal
+          onComplete={() => {
+            setShowPreferences(false);
+            loadData();
+          }}
+        />
+      )}
+
       {itemToRemove && (
         <ConfirmModal
           title="Xoá lịch sử?"
@@ -573,7 +565,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({ icon, text, subtitle }) => (
 
 interface HistoryListItemProps {
   item: WatchHistoryItem;
-  onRemove: () => void;
+  onRemove: (e: React.MouseEvent, item: WatchHistoryItem) => void;
 }
 
 const HistoryListItem: React.FC<HistoryListItemProps> = ({ item, onRemove }) => {

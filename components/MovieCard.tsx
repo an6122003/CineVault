@@ -43,7 +43,10 @@ const MovieCard: React.FC<MovieCardProps> = ({ movie, className = '', onRemove }
   };
 
   return (
-    <Link to={`/movie/${movie.slug}`} className={`block relative group/card w-full ${className}`}>
+    <Link
+      to={`/movie/${movie.slug}`}
+      className={`block relative group/card w-full ${className}`}
+    >
       <div className="relative aspect-[2/3] rounded-xl md:rounded-2xl overflow-hidden mb-2 bg-surface border border-white/5 transition-all duration-300 shadow-lg group-hover/card:shadow-primary/20 group-hover/card:border-primary/50">
         <img
           src={imgSrc}

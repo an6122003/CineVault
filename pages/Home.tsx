@@ -9,10 +9,10 @@ import ContinueWatchingCard from '../components/ContinueWatchingCard';
 import Navigation from '../components/Navigation';
 import MovieRow from '../components/MovieRow';
 import AddToPlaylistModal from '../components/AddToPlaylistModal';
-import GenrePreferencesModal from '../components/GenrePreferencesModal';
 import ConfirmModal from '../components/ConfirmModal';
 import Footer from '../components/Footer';
 import { SkeletonHero, SkeletonRow } from '../components/Skeleton';
+import TasteProfileModal from '../components/TasteProfileModal';
 
 // Helper to extract YouTube ID
 const getYoutubeId = (url: string) => {
@@ -33,7 +33,9 @@ const Home: React.FC = () => {
   const [forYouSubtitle, setForYouSubtitle] = useState<string>('');
 
   const [historyRecommendation, setHistoryRecommendation] = useState<{ title: string, slug: string } | null>(null);
-  const [showPreferenceModal, setShowPreferenceModal] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(() => {
+    return localStorage.getItem('hasCompletedOnboarding') !== 'true';
+  });
 
   // Desktop Hero Logic
   const [desktopHeroIndex, setDesktopHeroIndex] = useState(0);
@@ -213,6 +215,15 @@ const Home: React.FC = () => {
         <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/50 via-[#0a0a0a]/80 to-[#0a0a0a]" />
       </div>
 
+      {showOnboarding && (
+        <TasteProfileModal
+          onComplete={() => {
+            setShowOnboarding(false);
+            refreshRecommendations();
+          }}
+        />
+      )}
+
       <Navigation />
 
       {playlistMovie && (
@@ -222,12 +233,7 @@ const Home: React.FC = () => {
         />
       )}
 
-      {showPreferenceModal && (
-        <GenrePreferencesModal
-          onClose={() => setShowPreferenceModal(false)}
-          onUpdate={refreshRecommendations}
-        />
-      )}
+
 
       {itemToRemove && (
         <ConfirmModal
@@ -431,7 +437,7 @@ const Home: React.FC = () => {
                   headerAction={
                     <div className="flex items-center gap-2">
                       <span className="bg-primary/20 text-primary text-[10px] font-black px-2 py-0.5 rounded border border-primary/20">AI PICK</span>
-                      <button onClick={() => setShowPreferenceModal(true)} className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-primary"><Edit2 size={16} /></button>
+                      <button onClick={() => setShowOnboarding(true)} className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-primary"><Edit2 size={16} /></button>
                     </div>
                   }
                 />
