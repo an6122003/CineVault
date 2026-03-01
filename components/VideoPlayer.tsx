@@ -6,6 +6,10 @@ import { storageService } from '../services/storageService';
 import { t } from '../services/i18n';
 import { getImageUrl, movieService } from '../services/movieService';
 import { subtitleService } from '../services/subtitleService';
+import { ScreenOrientation } from '@capacitor/screen-orientation';
+import { StatusBar } from '@capacitor/status-bar';
+import { Capacitor } from '@capacitor/core';
+import { Chromecast } from '@caprockapps/capacitor-chromecast';
 
 interface VideoPlayerProps {
   movie: MovieBase & { tmdb?: { id: string; type?: string }, type?: string, imdb?: { id: string } };
@@ -98,7 +102,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   // Refs for audio state
   const volumeRef = useRef(volume);
   const isMutedRef = useRef(isMuted);
-  const isMobile = typeof window !== 'undefined' ? window.innerWidth < 1024 : false;
+  const isMobile = typeof window !== 'undefined' ? (window.innerWidth < 1024 || 'ontouchstart' in window || navigator.maxTouchPoints > 0) : false;
 
   // Wake Lock Ref
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
@@ -174,6 +178,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const settings = storageService.getSettings();
   const skipInterval = settings.skipInterval || 10;
   const restorationTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pauseSaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const currentIndex = episodeList.findIndex(e => e.slug === episode.slug);
   const nextEpisode = currentIndex !== -1 && currentIndex < episodeList.length - 1
@@ -205,6 +210,96 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
     }
   }, [isPlaying, resetControlsTimeout]);
+
+  // Lock to landscape while player is open, restore portrait on close
+  useEffect(() => {
+    const lockLandscape = async () => {
+      try {
+        await ScreenOrientation.lock({ orientation: 'landscape' });
+      } catch (e) {
+        console.warn('Orientation lock landscape failed:', e);
+        try { await (screen.orientation as any).lock?.('landscape'); } catch { /* ignore */ }
+      }
+    };
+    lockLandscape();
+
+    return () => {
+      const restorePortrait = async () => {
+        try {
+          await ScreenOrientation.lock({ orientation: 'portrait' });
+        } catch (e) {
+          console.warn('Orientation restore portrait failed:', e);
+          try { (screen.orientation as any).unlock?.(); } catch { /* ignore */ }
+        }
+      };
+      restorePortrait();
+    };
+  }, []);
+
+  // Status Bar visibility tied to HUD
+  useEffect(() => {
+    const toggleStatusBar = async () => {
+      try {
+        if (showControls) {
+          await StatusBar.show();
+        } else {
+          // Overlay Webview so layout doesn't jump
+          await StatusBar.setOverlaysWebView({ overlay: true });
+          await StatusBar.hide();
+        }
+      } catch (err) {
+        console.warn('StatusBar toggle error:', err);
+      }
+    };
+    toggleStatusBar();
+  }, [showControls]);
+
+  // Make sure Status Bar is restored when player closes
+  useEffect(() => {
+    return () => {
+      const restoreStatusBar = async () => {
+        try {
+          await StatusBar.setOverlaysWebView({ overlay: false });
+          await StatusBar.show();
+        } catch (err) {
+          console.warn('StatusBar restore error:', err);
+        }
+      };
+      restoreStatusBar();
+    };
+  }, []);
+
+  // Initialize Cast / AirPlay Availability
+  useEffect(() => {
+    // AirPlay check
+    if (videoRef.current && (videoRef.current as any).webkitShowPlaybackTargetPicker) {
+      setAirPlayAvailable(true);
+    }
+
+    // Google Cast check
+    if (Capacitor.isNativePlatform()) {
+      setCastAvailable(true);
+    } else {
+      const checkCast = () => {
+        if (window.cast && window.cast.framework) {
+          setCastAvailable(true);
+          window.cast.framework.CastContext.getInstance().setOptions({
+            receiverApplicationId: window.chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+            autoJoinPolicy: window.chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
+          });
+        }
+      };
+
+      if ((window as any).castIsReady || window.chrome?.cast?.isAvailable) {
+        checkCast();
+      } else {
+        const handleCastReady = () => checkCast();
+        window.addEventListener('cast-ready', handleCastReady);
+        return () => window.removeEventListener('cast-ready', handleCastReady);
+      }
+    }
+  }, []);
+
 
   const handlePlayPause = (e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -291,6 +386,9 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         originalSpeedRef.current = videoRef.current.playbackRate;
         videoRef.current.playbackRate = 2.0;
         setPlaybackSpeed(2.0);
+        // Hide HUD during hold-to-2x
+        setShowControls(false);
+        if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
         setToastMessage(
           <div className="flex items-center gap-1.5 opacity-80">
             <Zap size={12} fill="currentColor" />
@@ -310,8 +408,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) {
       if (!isSwipingRef.current) {
         isSwipingRef.current = true;
-        setShowControls(true);
-        resetControlsTimeout();
+        // Do NOT show controls during volume/brightness swipes
       }
 
       const delta = -dy / window.innerHeight * 2;
@@ -391,6 +488,9 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         }
         setTimeout(() => setShowSeekAnim(null), 500);
         lastTapRef.current = null;
+        // After double-tap seek, keep HUD hidden
+        setShowControls(false);
+
       } else {
         lastTapRef.current = { time: now, side };
 
@@ -1161,6 +1261,26 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   };
 
   const handleCast = async () => {
+    if (Capacitor.isNativePlatform()) {
+      try {
+        await Chromecast.requestSession();
+        setIsCasting(true);
+        const success = await Chromecast.launchMedia(episode.link_m3u8);
+        if (success) {
+          setToastMessage("Playing on Cast Device");
+          setTimeout(() => setToastMessage(null), 2000);
+          if (videoRef.current) videoRef.current.pause();
+        } else {
+          setToastMessage("Failed to play on Cast device");
+          setTimeout(() => setToastMessage(null), 2000);
+        }
+      } catch (e: any) {
+        setToastMessage("Failed to connect to Cast device");
+        setTimeout(() => setToastMessage(null), 2000);
+      }
+      return;
+    }
+
     if (castAvailable && window.cast && window.cast.framework) {
       try {
         const context = window.cast.framework.CastContext.getInstance();
@@ -1202,8 +1322,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     } else if (airPlayAvailable && videoRef.current && (videoRef.current as any).webkitShowPlaybackTargetPicker) {
       (videoRef.current as any).webkitShowPlaybackTargetPicker();
     } else {
-      setToastMessage("Casting not detected");
-      setTimeout(() => setToastMessage(null), 2000);
+      setToastMessage("Casting is not supported on this device's browser/app");
+      setTimeout(() => setToastMessage(null), 2500);
     }
   };
 
@@ -1213,7 +1333,12 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     <div
       ref={containerRef}
       className={`${isInline ? 'relative w-full aspect-video bg-black rounded-xl overflow-hidden shadow-2xl' : 'fixed inset-0 z-50 bg-black'} flex items-center justify-center`}
-      onMouseMove={() => { if (!isMobile) resetControlsTimeout(); }}
+      onMouseMove={(e) => {
+        // Prevent simulated layout-shift mousemoves on mobile from waking HUD
+        if (!isMobile && (Math.abs(e.movementX) > 0 || Math.abs(e.movementY) > 0)) {
+          resetControlsTimeout();
+        }
+      }}
     >
       <style>
         {`
@@ -1256,8 +1381,19 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
           ref={videoRef}
           className="w-full h-full object-contain"
           style={{ filter: `brightness(${brightness})` }}
-          onPlay={() => setIsPlaying(true)}
-          onPause={() => setIsPlaying(false)}
+          onPlay={() => {
+            setIsPlaying(true);
+            if (pauseSaveTimeoutRef.current) clearTimeout(pauseSaveTimeoutRef.current);
+          }}
+          onPause={() => {
+            setIsPlaying(false);
+            if (pauseSaveTimeoutRef.current) clearTimeout(pauseSaveTimeoutRef.current);
+            pauseSaveTimeoutRef.current = setTimeout(() => {
+              if (videoRef.current) {
+                storageService.saveProgress(movie, episode, videoRef.current.currentTime, videoRef.current.duration || 0);
+              }
+            }, 3000);
+          }}
           onTimeUpdate={() => {
             if (videoRef.current) {
               const t = videoRef.current.currentTime;
@@ -1316,7 +1452,6 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
               }
               setCurrentTime(t);
               setDuration(videoRef.current.duration || 0);
-              if (Math.floor(t) % 10 === 0) storageService.saveProgress(movie, episode, t, videoRef.current.duration || 0);
             }
           }} onEnded={() => {
             setIsPlaying(false);
@@ -1542,8 +1677,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
               </button>
             </div>
 
-            <button onClick={(e) => { e.stopPropagation(); handleCast(); }} className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center hover:bg-white/20 transition-all ${castAvailable || airPlayAvailable ? 'bg-white/10 text-white' : 'hidden'}`}>
-              {airPlayAvailable ? <Airplay size={20} /> : <Cast size={20} className={`${isCasting ? "text-primary" : "text-white"}`} />}
+            <button onClick={(e) => { e.stopPropagation(); handleCast(); }} className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center hover:bg-white/20 transition-all ${castAvailable || airPlayAvailable ? 'bg-white/10 text-white' : 'text-white/40'}`}>
+              {airPlayAvailable ? <Airplay size={20} /> : <Cast size={20} className={`${isCasting ? "text-primary" : "currentColor"}`} />}
             </button>
 
             <button

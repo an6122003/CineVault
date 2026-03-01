@@ -105,6 +105,7 @@ const MovieRow: React.FC<MovieRowProps> = ({ title, fetcher, movies: propMovies,
         {canScrollLeft && (
           <button
             onClick={() => scroll('left')}
+            tabIndex={-1}
             className={`hidden md:flex absolute -left-6 top-1/2 -translate-y-1/2 z-30 w-12 h-20 bg-black/60 hover:bg-black/80 items-center justify-center text-white transition-all duration-300 rounded-xl border border-white/5 opacity-0 group-hover/row:opacity-100 backdrop-blur-md`}
           >
             <ChevronLeft size={40} />
@@ -154,6 +155,7 @@ const MovieRow: React.FC<MovieRowProps> = ({ title, fetcher, movies: propMovies,
         {canScrollRight && (
           <button
             onClick={() => scroll('right')}
+            tabIndex={-1}
             className={`hidden md:flex absolute -right-6 top-1/2 -translate-y-1/2 z-30 w-12 h-20 bg-black/60 hover:bg-black/80 items-center justify-center text-white transition-all duration-300 rounded-xl border border-white/5 opacity-0 group-hover/row:opacity-100 backdrop-blur-md`}
           >
             <ChevronRight size={40} />
