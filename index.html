@@ -13,11 +13,21 @@
   <meta name="description"
     content="Lọ Phim - Xem phim chất lượng cao với giao diện Lọ Phim đặc trưng. Phim hay vãi lọ!" />
 
+  <!-- Prevent aggressive caching of the entry point -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+
   <title>Lọ Phim - Phim Hay Vãi Lọ</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/x-icon" href="/Assets/icon.ico" />
   <link rel="shortcut icon" type="image/x-icon" href="/Assets/icon.ico" />
   <link rel="apple-touch-icon" href="/Assets/logo-no-text.webp" />
+  <script>
+    window.addEventListener('error', function (e) {
+      document.body.innerHTML += '<div style="background:white;color:red;z-index:99999;position:fixed;top:0;left:0;padding:20px;width:100vw;height:100vh;overflow:auto;word-wrap:break-word;">' + e.message + '<br>' + e.filename + ':' + e.lineno + '<br><pre>' + (e.error ? e.error.stack : '') + '</pre></div>';
+    });
+  </script>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -75,7 +85,7 @@
           }
         }
       }
-    }
+    };
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -170,22 +180,121 @@
         height: 4px;
       }
     }
+
+    /* Spatial Navigation Focus Outline for TV remotes and Keyboards */
+    :focus-visible {
+      outline: 4px solid #F3D360 !important;
+      outline-offset: 4px !important;
+      border-radius: 8px !important;
+      z-index: 100;
+      position: relative;
+    }
+
+    /* ===== TV-ONLY Optimizations (applied via .tv-mode class on <html>) ===== */
+
+    /* Scale down hero title */
+    html.tv-mode h1 {
+      font-size: 2.5rem !important;
+      line-height: 1.2 !important;
+    }
+
+    /* Scale down hero action buttons (Play, My List, More Info) */
+    html.tv-mode .pointer-events-auto a,
+    html.tv-mode .pointer-events-auto button {
+      padding: 0.5rem 1.25rem !important;
+      font-size: 0.85rem !important;
+      gap: 0.4rem !important;
+      border-radius: 0.5rem !important;
+    }
+
+    html.tv-mode .pointer-events-auto a svg,
+    html.tv-mode .pointer-events-auto button svg {
+      width: 16px !important;
+      height: 16px !important;
+    }
+
+    /* Scale down category pills */
+    html.tv-mode .scroll-touch a {
+      padding: 0.35rem 0.75rem !important;
+      font-size: 0.7rem !important;
+      border-radius: 0.75rem !important;
+    }
+
+    /* Scale down hero subtitle / origin name */
+    html.tv-mode .text-xl.text-gray-300 {
+      font-size: 0.9rem !important;
+    }
+
+    /* Scale down FEATURED badge + year row */
+    html.tv-mode .bg-primary.text-black.text-\[10px\] {
+      font-size: 8px !important;
+      padding: 2px 6px !important;
+    }
+
+    /* Scale down section headers (CONTINUE WATCHING, etc.) */
+    html.tv-mode h2 {
+      font-size: 1rem !important;
+    }
+
+    /* Scale down hero carousel nav arrows */
+    html.tv-mode button[class*="rounded-full"][class*="bg-black"] {
+      padding: 0.4rem !important;
+    }
+
+    html.tv-mode button[class*="rounded-full"][class*="bg-black"] svg {
+      width: 20px !important;
+      height: 20px !important;
+    }
+
+    /* Scale down bottom navigation bar for TV */
+    html.tv-mode nav {
+      padding-top: 0.25rem !important;
+      padding-bottom: 0.25rem !important;
+    }
+
+    html.tv-mode nav svg {
+      width: 18px !important;
+      height: 18px !important;
+    }
+
+    html.tv-mode nav span {
+      font-size: 0.6rem !important;
+    }
+
+    /* Make all focusable items on TV visually respond to focus */
+    html.tv-mode a:focus-visible,
+    html.tv-mode button:focus-visible,
+    html.tv-mode :focus {
+      outline: 4px solid #F3D360 !important;
+      outline-offset: -2px !important;
+      border-radius: 8px !important;
+      position: relative;
+      z-index: 100 !important;
+    }
+
+    /* KILL LAG: Disable all expensive CSS calculations on Android TV processors */
+    html.tv-mode * {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      transition-duration: 0.05s !important;
+      /* Keep it almost instant to prevent queuing */
+    }
   </style>
-  <script type="importmap">
-{
-  "imports": {
-    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
-    "react/": "https://esm.sh/react@^19.2.4/",
-    "react": "https://esm.sh/react@^19.2.4",
-    "react-router-dom": "https://esm.sh/react-router-dom@^7.13.0",
-    "lucide-react": "https://esm.sh/lucide-react@^0.563.0",
-    "hls.js": "https://esm.sh/hls.js@1.5.7",
-    "jszip": "https://esm.sh/jszip@3.10.1",
-    "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2.39.3"
-  }
-}
-</script>
-  <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
+  <!-- Cast SDK loader -->
+  <script>
+    window.__onGCastApiAvailable = function (isAvailable) {
+      if (isAvailable) {
+        cast.framework.CastContext.getInstance().setOptions({
+          receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+          autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
+        });
+        window.castIsReady = true;
+        window.dispatchEvent(new Event('cast-ready'));
+      }
+    };
+  </script>
+  <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1" async defer></script>
+
   <link rel="stylesheet" href="/index.css">
 </head>
 

@@ -3,6 +3,8 @@ import { Home, Search, Calendar, User, Bell, LogOut, Settings, Cast, Download, S
 import { Link, useLocation } from 'react-router-dom';
 import { t } from '../services/i18n';
 import { storageService } from '../services/storageService';
+import { Capacitor } from '@capacitor/core';
+import { Chromecast } from '@caprockapps/capacitor-chromecast';
 
 interface NavigationProps {
   showTopNav?: boolean;
@@ -60,9 +62,25 @@ const Navigation: React.FC<NavigationProps> = ({ showTopNav = true }) => {
     return () => clearInterval(interval);
   }, []);
 
-  const handleCastClick = () => {
+  const handleCastClick = async () => {
+    if (Capacitor.isNativePlatform()) {
+      try {
+        await Chromecast.requestSession();
+        setIsCastConnected(true);
+      } catch (e) {
+        alert("Failed to connect to Cast device. Please ensure you are on the same Wi-Fi network.");
+      }
+      return;
+    }
+
     if (window.cast && window.cast.framework) {
-      window.cast.framework.CastContext.getInstance().requestSession();
+      try {
+        window.cast.framework.CastContext.getInstance().requestSession();
+      } catch (e) {
+        alert("Casting error. Make sure you are on a compatible Chrome network.");
+      }
+    } else {
+      alert("Casting is not supported directly in this browser version. Please cast from a computer or supported Chrome browser.");
     }
   };
 
@@ -140,7 +158,7 @@ const Navigation: React.FC<NavigationProps> = ({ showTopNav = true }) => {
             )}
             <button onClick={handleCastClick} className={`transition-all duration-300 hover:scale-110 ${isCastConnected ? 'text-primary' : 'text-white/70 hover:text-white'}`}><Cast size={22} fill={isCastConnected ? 'currentColor' : 'none'} /></button>
             <Link to="/search" className={`transition-all duration-300 hover:scale-110 ${isActive('/search')}`}><Search size={22} /></Link>
-            <button className="text-white/70 hover:text-white transition-all duration-300 hover:scale-110"><Bell size={22} /></button>
+            <Link to="/profile" state={{ subView: 'notifications' }} className={`transition-all duration-300 hover:scale-110 ${isActive('/profile') ? 'text-primary' : 'text-white/70 hover:text-white'}`}><Bell size={22} /></Link>
             <Link to="/profile" className="flex items-center gap-3 group">
               <div className="w-10 h-10 rounded-xl overflow-hidden border-2 border-white/10 group-hover:border-primary transition-all duration-500 shadow-xl">
                 <img src={user?.avatar || `https://ui-avatars.com/api/?name=User&background=F3D360&color=000`} alt="Avatar" className="w-full h-full object-cover" />

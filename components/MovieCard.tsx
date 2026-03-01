@@ -45,6 +45,9 @@ const MovieCard: React.FC<MovieCardProps> = ({ movie, className = '', onRemove }
   return (
     <Link
       to={`/movie/${movie.slug}`}
+      onFocus={(e) => {
+        e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }}
       className={`block relative group/card w-full ${className}`}
     >
       <div className="relative aspect-[2/3] rounded-xl md:rounded-2xl overflow-hidden mb-2 bg-surface border border-white/5 transition-all duration-300 shadow-lg group-hover/card:shadow-primary/20 group-hover/card:border-primary/50">
