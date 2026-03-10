@@ -1,4 +1,5 @@
 const http = require('http');
+const https = require('https');
 const fs = require('fs');
 const path = require('path');
 
@@ -135,12 +136,70 @@ const server = http.createServer((req, res) => {
             const indexPath = possibleIndices.find(p => fs.existsSync(p));
 
             if (indexPath) {
-                fs.readFile(indexPath, (err, content) => {
-                    res.writeHead(200, {
-                        'Content-Type': 'text/html',
-                        'X-App-Version': DEPLOY_TIMESTAMP + '-SPA'
-                    });
-                    res.end(content);
+                fs.readFile(indexPath, 'utf8', (err, content) => {
+                    if (err) {
+                        res.writeHead(500);
+                        return res.end('Server error');
+                    }
+
+                    const userAgent = req.headers['user-agent'] || '';
+                    const bots = ['googlebot', 'bingbot', 'yandexbot', 'duckduckbot', 'slurp', 'twitterbot', 'facebookexternalhit', 'linkedinbot', 'embedly', 'baiduspider', 'pinterest', 'slackbot', 'vkshare', 'facebot', 'outbrain', 'w3c_validator', 'whatsapp', 'telegrambot', 'discordbot'];
+                    const isCrawler = bots.some(bot => userAgent.toLowerCase().includes(bot));
+                    const movieMatch = req.url.match(/^\/movie\/([a-zA-Z0-9-]+)/);
+
+                    if (isCrawler && movieMatch) {
+                        const slug = movieMatch[1];
+                        https.get(`https://phimapi.com/phim/${slug}`, (apiRes) => {
+                            let data = '';
+                            apiRes.on('data', chunk => data += chunk);
+                            apiRes.on('end', () => {
+                                try {
+                                    const json = JSON.parse(data);
+                                    if (json.status && json.movie) {
+                                        const movie = json.movie;
+                                        const title = `${movie.name} - ${movie.origin_name} - Lọ Phim`;
+                                        const description = movie.content ? movie.content.replace(/<[^>]*>?/gm, '').substring(0, 160).replace(/"/g, '&quot;') : `Xem phim ${movie.name} vietsub thuyết minh chất lượng cao tại Lọ Phim.`;
+                                        const image = movie.thumb_url || movie.poster_url || '';
+
+                                        const metaTags = `
+                                            <title>${title}</title>
+                                            <meta name="description" content="${description}">
+                                            <meta property="og:title" content="${title}">
+                                            <meta property="og:description" content="${description}">
+                                            <meta property="og:image" content="${image}">
+                                            <meta property="og:type" content="video.movie">
+                                            <meta name="twitter:card" content="summary_large_image">
+                                            <meta name="twitter:title" content="${title}">
+                                            <meta name="twitter:description" content="${description}">
+                                            <meta name="twitter:image" content="${image}">
+                                        `;
+
+                                        // Remove original title and description tags to prevent duplication
+                                        content = content.replace(/<title>.*?<\/title>/g, '');
+                                        content = content.replace(/<meta name="description"[\s\S]*?>/g, '');
+                                        // Inject new tags precisely inside <head>
+                                        content = content.replace('</head>', metaTags + '</head>');
+                                    }
+                                } catch (e) {
+                                    console.error('SSR Parse Error:', e);
+                                }
+                                res.writeHead(200, {
+                                    'Content-Type': 'text/html',
+                                    'X-App-Version': DEPLOY_TIMESTAMP + '-SSR'
+                                });
+                                res.end(content);
+                            });
+                        }).on('error', () => {
+                            res.writeHead(200, { 'Content-Type': 'text/html', 'X-App-Version': DEPLOY_TIMESTAMP + '-SPA' });
+                            res.end(content);
+                        });
+                    } else {
+                        res.writeHead(200, {
+                            'Content-Type': 'text/html',
+                            'X-App-Version': DEPLOY_TIMESTAMP + '-SPA'
+                        });
+                        res.end(content);
+                    }
                 });
             } else {
                 res.writeHead(404);

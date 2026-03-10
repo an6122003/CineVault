@@ -8,6 +8,7 @@ import MovieCard from '../components/MovieCard';
 
 import BackButton from '../components/BackButton';
 import { SkeletonActor } from '../components/Skeleton';
+import SEO from '../components/SEO';
 
 const ActorDetail: React.FC = () => {
   const { name } = useParams<{ name: string }>();
@@ -55,6 +56,7 @@ const ActorDetail: React.FC = () => {
 
   return (
     <div className="bg-background min-h-screen">
+      <SEO title={`${decodedName} - Phim và thông tin`} description={`Tổng hợp phim của ${decodedName} mới nhất và hay nhất vietsub thuyết minh. Xem phim do ${decodedName} đóng.`} />
       <Navigation showTopNav={false} />
 
       <div className="pb-24 animate-fade-in">

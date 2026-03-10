@@ -1,12 +1,14 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import BackButton from '../components/BackButton';
+import SEO from '../components/SEO';
 
 const About: React.FC = () => {
     const navigate = useNavigate();
 
     return (
         <div className="bg-background min-h-screen pb-safe animate-fade-in">
+            <SEO title="Về Lọ Phim & Điều Khoản Sử Dụng" description="Tìm hiểu về Lọ Phim, điều khoản sử dụng, tuyên bố miễn trừ trách nhiệm và các chính sách bảo mật của chúng tôi." />
             <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm px-4 pb-4 border-b border-white/5 flex items-center gap-4 md:pt-8 md:px-8 pt-[calc(env(safe-area-inset-top)+0.5rem)]">
                 <BackButton className="mt-2" />
                 <h1 className="text-xl md:text-2xl font-bold text-white mt-2">About & Legal</h1>

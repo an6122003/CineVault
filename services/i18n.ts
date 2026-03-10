@@ -6,13 +6,13 @@ const translations = {
     nav_search: "Search",
     nav_calendar: "Calendar",
     nav_profile: "Profile",
-    
+
     hero_featured: "Featured",
     hero_play: "Play",
-    
+
     home_continue_watching: "Continue Watching",
     home_top_trending: "Top Trending",
-    
+
     cat_chinese: "New Chinese Movies",
     cat_kdrama: "New K-Dramas",
     cat_movies: "New Movies",
@@ -20,7 +20,7 @@ const translations = {
     cat_anime: "Anime Collection",
     cat_horror: "Horror & Thriller",
     cat_romantic: "Romantic Picks",
-    
+
     detail_episodes: "Episodes",
     detail_more_like_this: "More Like This",
     detail_download: "Download",
@@ -36,7 +36,7 @@ const translations = {
     detail_save: "Save",
     detail_share: "Share",
     detail_playlist_add: "Add to Playlist",
-    
+
     profile_watched: "Watched",
     profile_mylist: "My List",
     profile_resume: "Resume Watching",
@@ -45,7 +45,7 @@ const translations = {
     profile_create_playlist: "Create New Playlist",
     profile_empty_list: "Your list is empty",
     profile_empty_playlist: "This playlist is empty.",
-    
+
     settings_title: "Settings",
     settings_language: "Language",
     settings_performance: "Performance",
@@ -62,11 +62,11 @@ const translations = {
     settings_light: "Light",
     settings_confirm: "Are you sure?",
     settings_cancel: "Cancel",
-    
+
     search_title: "Discover",
     search_placeholder: "Search for movies, tv shows...",
     search_no_results: "No results found for",
-    
+
     login_welcome: "Welcome to Lọ Phim",
     login_subtitle: "Your personal streaming sanctuary.",
     login_account: "Account",
@@ -92,19 +92,24 @@ const translations = {
 
     player_quality: "Quality",
     player_auto: "Auto",
+
+    modal_remove_history: "Remove from History",
+    modal_remove_history_desc: "Are you sure you want to remove this movie from your watch history?",
+    btn_remove: "Remove",
+    btn_cancel: "Cancel"
   },
   vi: {
     nav_home: "Trang chủ",
     nav_search: "Tìm kiếm",
     nav_calendar: "Lịch chiếu",
     nav_profile: "Cá nhân",
-    
+
     hero_featured: "Nổi bật",
     hero_play: "Xem phim",
-    
+
     home_continue_watching: "Tiếp tục xem",
     home_top_trending: "Top Thịnh Hành",
-    
+
     cat_chinese: "Phim Trung Quốc Mới",
     cat_kdrama: "Phim Hàn Quốc Mới",
     cat_movies: "Phim Lẻ Mới",
@@ -112,7 +117,7 @@ const translations = {
     cat_anime: "Hoạt Hình Tuyển Chọn",
     cat_horror: "Kinh Dị & Giật Gân",
     cat_romantic: "Phim Tình Cảm Lãng Mạn",
-    
+
     detail_episodes: "Tập phim",
     detail_more_like_this: "Phim tương tự",
     detail_download: "Tải về",
@@ -128,7 +133,7 @@ const translations = {
     detail_save: "Lưu phim",
     detail_share: "Chia sẻ",
     detail_playlist_add: "Thêm vào DS",
-    
+
     profile_watched: "Đã xem",
     profile_mylist: "Danh sách",
     profile_resume: "Xem tiếp",
@@ -137,7 +142,7 @@ const translations = {
     profile_create_playlist: "Tạo danh sách mới",
     profile_empty_list: "Danh sách trống",
     profile_empty_playlist: "Danh sách này chưa có phim nào.",
-    
+
     settings_title: "Cài đặt",
     settings_language: "Ngôn ngữ",
     settings_performance: "Hiệu năng",
@@ -154,11 +159,11 @@ const translations = {
     settings_light: "Nhẹ",
     settings_confirm: "Bạn chắc chắn chứ?",
     settings_cancel: "Hủy",
-    
+
     search_title: "Khám phá",
     search_placeholder: "Tìm tên phim, chương trình...",
     search_no_results: "Không tìm thấy kết quả cho",
-    
+
     login_welcome: "Chào mừng đến Lọ Phim",
     login_subtitle: "Không gian giải trí của riêng bạn.",
     login_account: "Tài khoản",
@@ -184,6 +189,11 @@ const translations = {
 
     player_quality: "Chất lượng",
     player_auto: "Tự động",
+
+    modal_remove_history: "Xóa khỏi lịch sử",
+    modal_remove_history_desc: "Bạn có chắc chắn muốn xóa phim này khỏi lịch sử xem không?",
+    btn_remove: "Xóa",
+    btn_cancel: "Hủy"
   }
 };
 

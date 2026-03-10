@@ -1,9 +1,10 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Play, Info, Plus, Volume2, VolumeX, ChevronLeft, ChevronRight, Edit2 } from 'lucide-react';
+import { Play, Info, Plus, Volume2, VolumeX, ChevronLeft, ChevronRight, Edit2, X, Bell } from 'lucide-react';
 import { movieService, getImageUrl, CATEGORIES } from '../services/movieService';
 import { storageService } from '../services/storageService';
 import { t } from '../services/i18n';
+import { supabase } from '../services/supabaseClient';
 import { MovieBase, WatchHistoryItem } from '../types';
 import ContinueWatchingCard from '../components/ContinueWatchingCard';
 import Navigation from '../components/Navigation';
@@ -13,6 +14,9 @@ import ConfirmModal from '../components/ConfirmModal';
 import Footer from '../components/Footer';
 import { SkeletonHero, SkeletonRow } from '../components/Skeleton';
 import TasteProfileModal from '../components/TasteProfileModal';
+import MarkdownRenderer from '../components/MarkdownRenderer';
+import AnnouncementModal from '../components/AnnouncementModal';
+import SEO from '../components/SEO';
 
 // Helper to extract YouTube ID
 const getYoutubeId = (url: string) => {
@@ -57,6 +61,44 @@ const Home: React.FC = () => {
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+
+  // Announcement Pop-up Logic
+  const [activeAnnouncement, setActiveAnnouncement] = useState<any>(null);
+
+  const checkAnnouncements = async () => {
+    try {
+      const { data } = await supabase.from('announcements')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .single();
+
+      if (data) {
+        const seenIds = JSON.parse(localStorage.getItem('seenAnnouncements') || '[]');
+        // Fallback to legacy lastSeenAnnouncementId
+        const legacyId = localStorage.getItem('lastSeenAnnouncementId');
+        if (legacyId && !seenIds.includes(legacyId)) seenIds.push(legacyId);
+
+        if (!seenIds.includes(data.id)) {
+          setActiveAnnouncement(data);
+        }
+      }
+    } catch (e) {
+      // no announcement or error, ignore
+    }
+  };
+
+  const closeAnnouncement = () => {
+    if (activeAnnouncement) {
+      const seenIds = JSON.parse(localStorage.getItem('seenAnnouncements') || '[]');
+      if (!seenIds.includes(activeAnnouncement.id)) {
+        seenIds.push(activeAnnouncement.id);
+        localStorage.setItem('seenAnnouncements', JSON.stringify(seenIds));
+      }
+      localStorage.setItem('lastSeenAnnouncementId', activeAnnouncement.id);
+      setActiveAnnouncement(null);
+    }
+  };
 
   const refreshRecommendations = async () => {
     const hist = storageService.getRecentHistory();
@@ -153,6 +195,7 @@ const Home: React.FC = () => {
     setHistory(storageService.getRecentHistory());
     refreshRecommendations();
     fetchHeroData();
+    checkAnnouncements();
   }, [location.pathname]);
 
   useEffect(() => {
@@ -202,8 +245,21 @@ const Home: React.FC = () => {
 
   const activeMovie = featuredMovies.find(m => m.slug === activeSlug);
 
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Lọ Phim",
+    "url": "https://lophim.online/",
+    "description": "Lọ Phim - Xem phim chất lượng cao với giao diện Lọ Phim đặc trưng. Thưởng thức kho phim khổng lồ, đa dạng thể loại."
+  };
+
   return (
     <div className="bg-[#0a0a0a] min-h-screen flex flex-col relative overflow-hidden">
+      <SEO
+        title={t('nav_home')}
+        description="Lọ Phim - Nhanh hơn, Mượt hơn, Nét hơn. Trang web xem phim vietsub, phim chiếu rạp, phim bộ, phim lẻ, phim hành động, phim tâm lý, lophim."
+        schema={websiteSchema}
+      />
       {/* Cinematic Dynamic Backdrop */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div
@@ -403,6 +459,9 @@ const Home: React.FC = () => {
                     <Link
                       key={cat.slug}
                       to={`/category/${cat.slug}`}
+                      onFocus={(e) => {
+                        e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                      }}
                       className="whitespace-nowrap bg-white/5 backdrop-blur-md border border-white/10 text-gray-300 px-6 py-3 rounded-2xl text-xs md:text-sm font-black hover:bg-primary hover:text-black hover:border-primary transition-all duration-300 shadow-lg active:scale-95"
                     >
                       {cat.name}
@@ -462,6 +521,23 @@ const Home: React.FC = () => {
       </main>
 
       <Footer />
+
+      {itemToRemove && (
+        <ConfirmModal
+          title={t('modal_remove_history')}
+          message={t('modal_remove_history_desc')}
+          onConfirm={confirmRemove}
+          onCancel={() => setItemToRemove(null)}
+          confirmLabel={t('btn_remove')}
+          cancelLabel={t('btn_cancel')}
+          isDestructive={true}
+        />
+      )}
+
+      {/* Global Announcement Popup */}
+      {activeAnnouncement && (
+        <AnnouncementModal announcement={activeAnnouncement} onClose={closeAnnouncement} />
+      )}
     </div>
   );
 };

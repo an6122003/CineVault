@@ -22,7 +22,13 @@ const ContinueWatchingCard: React.FC<ContinueWatchingCardProps> = ({ item, onRem
   };
 
   return (
-    <Link to={`/movie/${item.movie.slug}`} className="block relative shrink-0 w-[160px] md:w-[200px] group/card">
+    <Link
+      to={`/movie/${item.movie.slug}`}
+      onFocus={(e) => {
+        e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }}
+      className="block relative shrink-0 w-[160px] md:w-[200px] group/card"
+    >
       <div className="relative aspect-video rounded-xl overflow-hidden mb-2 bg-surface border border-white/5 shadow-xl transition-transform duration-300 active:scale-95">
         <img
           src={getImageUrl(item.movie.poster_url)}

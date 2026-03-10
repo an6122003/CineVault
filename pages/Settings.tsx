@@ -65,7 +65,7 @@ const Settings: React.FC = () => {
   };
 
   return (
-    <div className="bg-background min-h-screen pb-safe">
+    <div className="bg-background min-h-screen pb-safe animate-fade-in">
       {/* Header */}
       <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm px-4 pb-4 border-b border-white/5 flex items-center gap-4 md:pt-8 md:px-8 pt-[calc(env(safe-area-inset-top)+0.5rem)]">
         <BackButton onClick={handleBack} className="mt-2" />
@@ -338,9 +338,9 @@ const Settings: React.FC = () => {
         </section>
 
         {/* Version Footer */}
-        <div className="text-center pt-4 opacity-30">
-          <h3 className="text-white font-bold text-sm">LoPhim v1.2.0</h3>
-        </div>
+        <button onClick={() => navigate('/changelog')} className="w-full text-center pt-4 opacity-30 hover:opacity-100 transition-opacity pb-8">
+          <h3 className="text-white font-bold text-sm">LoPhim v1.2.0 - Lịch sử cập nhật</h3>
+        </button>
 
       </div>
     </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { LogOut, Clock, Film, List, Settings as SettingsIcon, Plus, ChevronLeft, ChevronRight, Trash2, Cloud, RefreshCw, AlertCircle, Heart, Key, Download, Bookmark, History, Star, HelpCircle, Bell, User, CheckCircle2, X, MessageSquare } from 'lucide-react';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { LogOut, Clock, Film, List, Settings as SettingsIcon, Plus, ChevronLeft, Info, ChevronRight, Activity, Trash2, Cloud, RefreshCw, AlertCircle, Heart, Key, Download, Bookmark, History, Star, HelpCircle, Bell, User, CheckCircle2, X, MessageSquare } from 'lucide-react';
 import { storageService, UserProfile, UserPreferences } from '../services/storageService';
 import { t } from '../services/i18n';
 import { movieService, getImageUrl, CATEGORIES } from '../services/movieService';
@@ -14,6 +14,9 @@ import BackButton from '../components/BackButton';
 import { SkeletonProfile } from '../components/Skeleton';
 import TasteProfileModal from '../components/TasteProfileModal';
 import FeedbackModal from '../components/FeedbackModal';
+import MarkdownRenderer from '../components/MarkdownRenderer';
+import { supabase } from '../services/supabaseClient';
+import SEO from '../components/SEO';
 
 // Sub-view type for the menu
 type SubView = null | 'watchlist' | 'history' | 'downloads' | 'notifications' | 'help' | 'playlists' | 'playlist-detail';
@@ -38,6 +41,7 @@ const Profile: React.FC = () => {
   const [itemToRemove, setItemToRemove] = useState<WatchHistoryItem | null>(null);
   const [showPreferences, setShowPreferences] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
+  const [announcements, setAnnouncements] = useState<any[]>([]);
 
   useEffect(() => {
     const currentUser = storageService.getUser();
@@ -48,7 +52,24 @@ const Profile: React.FC = () => {
     setUser(currentUser);
     loadData();
     setLoading(false);
+
+    // Auto-open tab from route state (e.g. from Notifications bell clicked)
+    if (location.state?.subView) {
+      setSubView(location.state.subView);
+    }
   }, [navigate, location]);
+
+  useEffect(() => {
+    if (subView === 'notifications') {
+      supabase.from('announcements')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(20)
+        .then(({ data }) => {
+          if (data) setAnnouncements(data);
+        });
+    }
+  }, [subView]);
 
   const loadData = () => {
     const hist = storageService.getRecentHistory();
@@ -116,7 +137,7 @@ const Profile: React.FC = () => {
     <div className="bg-[#0a0a0a] min-h-screen flex flex-col">
       <Navigation showTopNav={false} />
       <div className="flex-1 pb-24 animate-fade-in">
-        <div className="sticky top-0 z-40 bg-[#0a0a0a]/95 backdrop-blur-sm px-4 py-4 border-b border-white/5 md:pt-24">
+        <div className="sticky top-0 z-40 bg-[#0a0a0a]/95 backdrop-blur-sm px-4 pb-4 pt-[calc(env(safe-area-inset-top)+1rem)] border-b border-white/5 md:pt-24">
           <div className="max-w-5xl mx-auto flex items-center gap-4">
             <BackButton onClick={() => { setSubView(null); setSelectedPlaylist(null); }} />
             <h1 className="text-xl font-bold text-white">{title}</h1>
@@ -188,7 +209,146 @@ const Profile: React.FC = () => {
   if (subView === 'notifications') {
     return (
       <SubViewWrapper title="Thông báo">
-        <EmptyState icon={<Bell size={48} />} text="Không có thông báo mới" subtitle="Chúng tôi sẽ thông báo khi có phim mới" />
+        {announcements.length > 0 ? (
+          <div className="space-y-4">
+            {announcements.map((a: any) => (
+              <div key={a.id} className="relative w-full rounded-[20px] bg-[#16161c]/95 border border-white/10 shadow-2xl overflow-hidden animate-in fade-in duration-300 transform transition-all group hover:border-[#F0C850]/30 hover:shadow-[#F0C850]/5 hover:-translate-y-1">
+                {/* Header background styling from modal */}
+                <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-[80px] pointer-events-none" />
+
+                <div className="px-6 sm:px-8 py-6">
+                  {/* Meta Tags */}
+                  <div className="flex items-center justify-between mb-5">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/5 text-[10px] font-semibold tracking-widest uppercase text-gray-400">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#4EDCD4] animate-pulse" />
+                      Hệ thống
+                    </div>
+                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-widest bg-black/20 px-2 py-1 rounded-md">
+                      {new Date(a.created_at).toLocaleDateString('vi-VN')}
+                    </span>
+                  </div>
+
+                  {(!a.message || a.message.includes('Sửa lỗi')) ? (
+                    <>
+                      {/* Gorgeous Update content matches Modal design exactly */}
+                      <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#F0F0F5] mb-1.5 leading-[1.3]">
+                        <span className="inline-block animate-bounce">🚀</span> Cập nhật tính năng & Sửa lỗi
+                      </h3>
+                      <p className="text-sm font-medium text-[#F0F0F5]/60 mb-1.5">Trải nghiệm mới, mượt mà hơn</p>
+
+                      <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-gradient-to-br from-[#F0C850]/10 to-[#F0C850]/5 border border-[#F0C850]/20 mt-4 mb-7">
+                        <span className="text-[10px] font-bold tracking-[1.2px] uppercase text-[#C9A83A]">Phiên bản</span>
+                        <span className="text-[18px] font-black text-transparent bg-clip-text bg-gradient-to-br from-[#F0C850] to-[#FFE08A]">v1.2.1</span>
+                      </div>
+
+                      <p className="text-sm leading-[1.7] text-[#F0F0F5]/65 mb-5">
+                        Lọ Phim vừa tung ra bản cập nhật nhỏ giúp tối ưu quá trình trải nghiệm và cập nhật tin tức của bạn mượt mà hơn:
+                      </p>
+
+                      <div className="relative flex justify-center rounded-[14px] border border-white/10 bg-black/50 overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.3)] mb-5 group/image">
+                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-black/60 backdrop-blur-md border border-white/10 text-[10px] font-semibold tracking-[0.8px] uppercase text-white/60 z-10 transition-opacity group-hover/image:opacity-0">
+                          Preview
+                        </span>
+                        <img
+                          src={a.image_url || "https://i.ibb.co/prQmtz5w/announcement-preview-v2-1772319575288.png"}
+                          alt="Lọ Phim Preview"
+                          className="max-w-full max-h-[300px] object-contain block transition-transform duration-500 group-hover/image:scale-[1.02]"
+                        />
+                      </div>
+
+                      <div className="flex flex-col gap-3 mb-5">
+                        <div className="flex gap-3.5 p-4 rounded-[14px] bg-white/[0.04] border border-white/10 hover:bg-white/[0.07] hover:border-white/20 transition-all hover:translate-x-1">
+                          <div className="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center text-lg bg-gradient-to-br from-blue-500/15 to-blue-500/5 border border-blue-500/15">
+                            🖼️
+                          </div>
+                          <div>
+                            <h4 className="text-[13.5px] font-bold text-[#F0F0F5] mb-1">Sửa lỗi hình ảnh</h4>
+                            <p className="text-[13px] leading-[1.6] text-[#F0F0F5]/65">
+                              Các hình ảnh trong thông báo giờ đây sẽ hiển thị trọn vẹn — không còn tình trạng bị cắt xén mất nội dung trên cả trang chủ lẫn trang Thông báo cá nhân.
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex gap-3.5 p-4 rounded-[14px] bg-white/[0.04] border border-white/10 hover:bg-white/[0.07] hover:border-white/20 transition-all hover:translate-x-1">
+                          <div className="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center text-lg bg-gradient-to-br from-[#4EDCD4]/15 to-[#4EDCD4]/5 border border-[#4EDCD4]/15">
+                            ⚡
+                          </div>
+                          <div>
+                            <h4 className="text-[13.5px] font-bold text-[#F0F0F5] mb-1">Đóng nhanh thông báo</h4>
+                            <p className="text-[13px] leading-[1.6] text-[#F0F0F5]/65">
+                              Giờ đây bạn có thể tắt popup thông báo trang chủ nhanh chóng chỉ bằng cách click / chạm ra phía bên ngoài khung viền.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <Link to="/changelog" className="inline-flex items-center gap-2 mb-6 px-4 py-2.5 rounded-lg bg-gradient-to-br from-blue-500/10 to-teal-400/5 border border-blue-500/10 text-blue-400 text-[13px] font-semibold transition-all hover:bg-gradient-to-br hover:from-blue-500/15 hover:to-teal-400/10 hover:border-blue-500/20 hover:-translate-y-px">
+                        Xem chi tiết toàn bộ Lịch sử cập nhật
+                        <ChevronRight size={14} />
+                      </Link>
+
+                      {/* Reload Instructions */}
+                      <div className="p-5 rounded-[14px] bg-gradient-to-br from-[#F0C850]/5 to-[#F0C850]/[0.01] border border-[#F0C850]/10">
+                        <div className="text-[13px] font-bold text-[#F0C850] mb-3.5 flex items-center gap-2">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <polyline points="23 4 23 10 17 10" />
+                            <path d="M20.49 15a9 9 1 1-2.12-9.36L23 10" />
+                          </svg>
+                          Cập nhật bằng cách reload trang
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div className="flex items-start gap-3 p-3.5 rounded-xl bg-black/20 border border-white/5">
+                            <div className="shrink-0 w-9 h-9 rounded-lg flex items-center justify-center bg-white/5 border border-white/5 text-gray-400">
+                              <span className="text-[16px] leading-none mb-0.5">📱</span>
+                            </div>
+                            <div>
+                              <div className="text-[11px] font-bold tracking-[0.8px] uppercase text-gray-400 mb-1">Điện thoại</div>
+                              <div className="text-[12.5px] leading-[1.55] text-gray-400">
+                                Kéo màn hình từ trên xuống ở phần trang chủ
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-start gap-3 p-3.5 rounded-xl bg-black/20 border border-white/5">
+                            <div className="shrink-0 w-9 h-9 rounded-lg flex items-center justify-center bg-white/5 border border-white/5 text-gray-400">
+                              <span className="text-[16px] leading-none mb-0.5">💻</span>
+                            </div>
+                            <div>
+                              <div className="text-[11px] font-bold tracking-[0.8px] uppercase text-gray-400 mb-1">Máy tính</div>
+                              <div className="text-[12.5px] leading-[1.55] text-gray-400">
+                                Nhấn giữ <span className="inline-block px-1.5 py-px rounded bg-white/10 border border-white/10 text-[11px] font-semibold text-white font-mono">Shift</span> và bấm <span className="inline-block px-1.5 py-px rounded bg-white/10 border border-white/10 text-[11px] font-semibold text-white font-mono">⟳</span> Reload
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {/* Standard Markdown Announcement (for generic posts over time) */}
+                      {a.image_url && (
+                        <div className="relative flex justify-center rounded-[14px] border border-white/10 bg-black/50 overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.3)] mt-2 mb-4 group/image">
+                          <img
+                            src={a.image_url}
+                            alt="Announcement"
+                            className="max-w-full max-h-[350px] object-contain block transition-transform duration-500 group-hover/image:scale-[1.02]"
+                          />
+                        </div>
+                      )}
+                      {a.message && (
+                        <div className="text-sm leading-[1.7] text-[#F0F0F5]/80">
+                          <MarkdownRenderer content={a.message} />
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <EmptyState icon={<Bell size={48} />} text="Không có thông báo mới" subtitle="Chúng tôi sẽ thông báo khi có phim mới hoặc cập nhật hệ thống" />
+        )}
       </SubViewWrapper>
     );
   }
@@ -288,13 +448,14 @@ const Profile: React.FC = () => {
   // ----- MAIN PROFILE VIEW -----
   return (
     <div className="bg-[#0a0a0a] min-h-screen flex flex-col">
+      <SEO title={`${user.name} - Hồ sơ cá nhân`} description={`Hồ sơ cá nhân và danh sách xem phim của ${user.name} trên Lọ Phim.`} />
       <Navigation showTopNav={false} />
 
       <div className="flex-1 pb-24 pt-0 md:pt-24 animate-fade-in">
         <div className="max-w-5xl mx-auto px-4 md:px-6">
 
           {/* ===== MOBILE PROFILE HEADER ===== */}
-          <div className="md:hidden relative pt-12 pb-6 font-sans">
+          <div className="md:hidden relative pt-[calc(env(safe-area-inset-top)+1rem)] pb-6 font-sans">
             {/* Title bar */}
             <div className="flex items-center gap-4 mb-8">
               <BackButton to="/" />
@@ -452,6 +613,30 @@ const Profile: React.FC = () => {
             </section>
           )}
 
+          {/* ===== PLAYLISTS PREVIEW ===== */}
+          {playlists.length > 0 && (
+            <section className="mb-8">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-lg font-bold text-white">Playlists</h2>
+                <button onClick={() => setSubView('playlists')} className="text-xs text-primary font-semibold">Xem thêm</button>
+              </div>
+              <div className="flex overflow-x-auto gap-3 pb-3 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
+                {playlists.slice(0, 6).map(playlist => (
+                  <div key={playlist.id} onClick={() => { setSelectedPlaylist(playlist); setSubView('playlist-detail'); }} className="shrink-0 w-[200px] md:w-[240px] aspect-video bg-gradient-to-br from-[#1a1a1a]/60 to-black border border-white/5 rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden group hover:border-primary/50 transition-all cursor-pointer">
+                    <div className="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-primary transition-colors">
+                      <List size={16} className="text-gray-400 group-hover:text-black transition-colors" />
+                    </div>
+                    <div className="relative z-10">
+                      <h3 className="font-bold text-white text-sm truncate">{playlist.name}</h3>
+                      <p className="text-xs text-gray-500">{playlist.movies.length} phim</p>
+                    </div>
+                    {playlist.movies.length > 0 && (<img src={getImageUrl(playlist.movies[0].poster_url || playlist.movies[0].thumb_url)} alt="" className="absolute inset-0 w-full h-full object-cover opacity-15 group-hover:opacity-30 transition-opacity" />)}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* ===== MENU SECTION ===== */}
           <section className="mb-6">
             {/* Primary menu group */}
@@ -468,22 +653,19 @@ const Profile: React.FC = () => {
               <MenuItem icon={<HelpCircle size={18} />} label="Trung tâm trợ giúp" onClick={() => setSubView('help')} border />
               <MenuItem icon={<MessageSquare size={18} />} label="Góp ý & Báo lỗi" onClick={() => setShowFeedback(true)} border />
               <MenuItem icon={<SettingsIcon size={18} />} label="Cài đặt ứng dụng" onClick={() => navigate('/settings')} border />
+              {user && (user.email?.toLowerCase().includes('tinfood') || user.name.toLowerCase().includes('tinfood')) && (
+                <MenuItem icon={<Activity size={18} />} label="Admin Dashboard" onClick={() => navigate('/admin')} border />
+              )}
+              {!user.isGuest && (
+                <MenuItem icon={<Key size={18} />} label="Đổi mật khẩu" onClick={() => navigate('/update-password')} border />
+              )}
+              <MenuItem icon={<Info size={18} />} label="Lịch sử cập nhật" count="v1.2.0" onClick={() => navigate('/changelog')} border />
             </div>
-
-            {/* Playlists shortcut */}
-            {playlists.length > 0 && (
-              <div className="bg-[#1a1a1a]/60 border border-white/5 rounded-2xl overflow-hidden mb-4">
-                <MenuItem icon={<List size={18} />} label="Playlists" count={playlists.length} onClick={() => setSubView('playlists')} />
-              </div>
-            )}
 
             {/* Sync & Logout (mobile) */}
             <div className="md:hidden bg-[#1a1a1a]/60 border border-white/5 rounded-2xl overflow-hidden">
               {!user.isGuest && (
                 <MenuItem icon={<RefreshCw size={18} className={isSyncing ? 'animate-spin' : ''} />} label="Đồng bộ dữ liệu" onClick={handleManualSync} />
-              )}
-              {!user.isGuest && (
-                <MenuItem icon={<Key size={18} />} label="Đổi mật khẩu" onClick={() => navigate('/update-password')} border />
               )}
               <MenuItem icon={<LogOut size={18} />} label="Đăng xuất" onClick={handleLogout} border danger />
             </div>
@@ -525,7 +707,7 @@ const Profile: React.FC = () => {
 interface MenuItemProps {
   icon: React.ReactNode;
   label: string;
-  count?: number;
+  count?: number | string;
   onClick: () => void;
   border?: boolean;
   danger?: boolean;
@@ -574,7 +756,7 @@ const HistoryListItem: React.FC<HistoryListItemProps> = ({ item, onRemove }) => 
 
   return (
     <div className="flex gap-3 bg-[#1a1a1a]/60 rounded-xl p-3 border border-white/5 hover:border-primary/20 transition-colors relative group">
-      <a href={`/#/movie/${item.movie.slug}`} className="flex-1 flex gap-3 min-w-0">
+      <Link to={`/movie/${item.movie.slug}`} className="flex-1 flex gap-3 min-w-0">
         <div className="relative w-24 h-14 rounded-lg overflow-hidden shrink-0 bg-surface">
           <img src={getImageUrl(item.movie.poster_url || item.movie.thumb_url)} alt={item.movie.name} className="w-full h-full object-cover opacity-80" />
 
@@ -599,7 +781,7 @@ const HistoryListItem: React.FC<HistoryListItemProps> = ({ item, onRemove }) => 
           <p className="text-gray-500 text-xs truncate">{item.episode.name}</p>
           <p className="text-gray-600 text-[11px] mt-1">{timeAgo} • {progress}% đã xem</p>
         </div>
-      </a>
+      </Link>
     </div>
   );
 };

@@ -9,6 +9,7 @@ import Footer from '../components/Footer';
 
 import BackButton from '../components/BackButton';
 import { SkeletonGrid } from '../components/Skeleton';
+import SEO from '../components/SEO';
 
 const Category: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -143,6 +144,7 @@ const Category: React.FC = () => {
 
   return (
     <div className="bg-background min-h-screen flex flex-col">
+      <SEO title={categoryName || "Danh mục"} description={`Khám phá hàng ngàn bộ phim hay nhất thuộc thể loại ${categoryName} tại Lọ Phim. Tuyển tập phim ${categoryName} vietsub thiết minh chất lượng cao miễn phí.`} />
       <Navigation showTopNav={false} />
 
       <div className="flex-1 pb-24 md:pt-24 animate-fade-in">
