@@ -106,7 +106,7 @@ const MovieRow: React.FC<MovieRowProps> = ({ title, fetcher, movies: propMovies,
           <button
             onClick={() => scroll('left')}
             tabIndex={-1}
-            className={`hidden md:flex absolute -left-6 top-1/2 -translate-y-1/2 z-30 w-12 h-20 bg-black/60 hover:bg-black/80 items-center justify-center text-white transition-all duration-300 rounded-xl border border-white/5 opacity-0 group-hover/row:opacity-100 backdrop-blur-md`}
+            className={`hidden md:flex absolute -left-6 top-1/2 -translate-y-1/2 z-30 w-12 h-20 bg-surface/70 hover:bg-black/80 items-center justify-center text-white transition-all duration-300 rounded-xl border border-white/5 opacity-0 group-hover/row:opacity-100 backdrop-blur-md`}
           >
             <ChevronLeft size={40} />
           </button>
@@ -129,9 +129,9 @@ const MovieRow: React.FC<MovieRowProps> = ({ title, fetcher, movies: propMovies,
                     <MovieCard movie={movie} />
                     <div className="absolute top-0 left-0 w-full aspect-[2/3] pointer-events-none overflow-visible">
                       <span
-                        className="absolute -bottom-2 -left-4 text-[70px] md:text-[120px] font-black leading-none tracking-tighter text-[#121212] select-none z-20 drop-shadow-xl"
+                        className="absolute -bottom-2 -left-4 text-[70px] md:text-[120px] font-black leading-none tracking-tighter text-[#0F172A] select-none z-20 drop-shadow-xl"
                         style={{
-                          WebkitTextStroke: '1.5px #F3D360',
+                          WebkitTextStroke: '1.5px #10B981',
                           textShadow: '3px 3px 0px rgba(0,0,0,0.5)'
                         }}
                       >
@@ -156,7 +156,7 @@ const MovieRow: React.FC<MovieRowProps> = ({ title, fetcher, movies: propMovies,
           <button
             onClick={() => scroll('right')}
             tabIndex={-1}
-            className={`hidden md:flex absolute -right-6 top-1/2 -translate-y-1/2 z-30 w-12 h-20 bg-black/60 hover:bg-black/80 items-center justify-center text-white transition-all duration-300 rounded-xl border border-white/5 opacity-0 group-hover/row:opacity-100 backdrop-blur-md`}
+            className={`hidden md:flex absolute -right-6 top-1/2 -translate-y-1/2 z-30 w-12 h-20 bg-surface/70 hover:bg-black/80 items-center justify-center text-white transition-all duration-300 rounded-xl border border-white/5 opacity-0 group-hover/row:opacity-100 backdrop-blur-md`}
           >
             <ChevronRight size={40} />
           </button>

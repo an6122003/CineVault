@@ -32,7 +32,7 @@ const TasteProfileModal: React.FC<TasteProfileModalProps> = ({ onComplete }) => 
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-xl animate-fade-in p-4 sm:p-8">
-            <div className="bg-[#121212] w-full max-w-2xl rounded-3xl border border-white/10 overflow-hidden shadow-2xl flex flex-col max-h-[90vh] relative">
+            <div className="bg-background w-full max-w-2xl rounded-3xl border border-white/10 overflow-hidden shadow-2xl flex flex-col max-h-[90vh] relative">
                 <button
                     onClick={onComplete}
                     className="absolute top-6 right-6 text-gray-500 hover:text-white transition-colors z-10"

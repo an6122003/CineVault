@@ -144,7 +144,7 @@ const Category: React.FC = () => {
 
   return (
     <div className="bg-background min-h-screen flex flex-col">
-      <SEO title={categoryName || "Danh mục"} description={`Khám phá hàng ngàn bộ phim hay nhất thuộc thể loại ${categoryName} tại Lọ Phim. Tuyển tập phim ${categoryName} vietsub thiết minh chất lượng cao miễn phí.`} />
+      <SEO title={categoryName || "Danh mục"} description={`Explore top-tier frontend implementations of the ${categoryName} category at CineVault.`} />
       <Navigation showTopNav={false} />
 
       <div className="flex-1 pb-24 md:pt-24 animate-fade-in">

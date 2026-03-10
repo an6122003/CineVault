@@ -12,11 +12,11 @@ interface SEOProps {
 
 const SEO: React.FC<SEOProps> = ({
     title,
-    description = "Lọ Phim - Xem phim chất lượng cao với giao diện Lọ Phim đặc trưng. Thưởng thức kho phim khổng lồ, đa dạng thể loại.",
-    image = "/Assets/logo-1.png",
+    description = "CineVault - A Front-End Demo Showcase Project.",
+    image = "/Assets/logo.png",
     url,
     type = "website",
-    keywords = "Lọ Phim, lophim, lọ phim, lo phim, ro phim, rophim, phim, xem phim, xem phim online, phim hay, phim vietsub, phim chiếu rạp, phim bộ, phim lẻ, phimmoi, phim moi, phim trung, phim han, phim viet",
+    keywords = "CineVault, portfolio, react frontend, modern ui, glassmorphism, web app demo, tailwind css",
     schema
 }) => {
     useEffect(() => {
@@ -24,7 +24,7 @@ const SEO: React.FC<SEOProps> = ({
         const currentUrl = url || window.location.href;
 
         // Compute full title
-        const fullTitle = title.includes('Lọ Phim') ? title : `${title} - Lọ Phim`;
+        const fullTitle = title.includes('CineVault') ? title : `${title} - CineVault`;
 
         // Update Document Title
         document.title = fullTitle;
@@ -55,7 +55,7 @@ const SEO: React.FC<SEOProps> = ({
         setMetaTag('property', 'og:image', absoluteImage);
         setMetaTag('property', 'og:url', currentUrl);
         setMetaTag('property', 'og:type', type);
-        setMetaTag('property', 'og:site_name', 'Lọ Phim');
+        setMetaTag('property', 'og:site_name', 'CineVault');
 
         // Twitter attributes
         setMetaTag('name', 'twitter:card', 'summary_large_image');

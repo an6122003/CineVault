@@ -87,8 +87,8 @@ const Login: React.FC = () => {
   // --- RENDER: FORGOT PASSWORD ---
   if (step === 'forgot_password') {
     return (
-      <div className="min-h-screen bg-[#121212] flex flex-col items-center justify-center px-6 relative overflow-hidden animate-fade-in">
-        <SEO title="Quên mật khẩu" description="Khôi phục tài khoản Lọ Phim của bạn." />
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6 relative overflow-hidden animate-fade-in">
+        <SEO title="Quên mật khẩu" description="Khôi phục tài khoản CineVault của bạn." />
         <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/10 rounded-full blur-[100px]" />
 
         <button
@@ -132,7 +132,7 @@ const Login: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t('login_email_placeholder')}
-                  className="w-full bg-[#1E1E1E] text-white pl-12 pr-6 py-4 rounded-2xl outline-none border border-white/5 focus:border-primary/50 transition-all placeholder:text-gray-600 text-sm font-bold shadow-xl"
+                  className="w-full bg-surface text-white pl-12 pr-6 py-4 rounded-2xl outline-none border border-white/5 focus:border-primary/50 transition-all placeholder:text-gray-600 text-sm font-bold shadow-xl"
                   autoFocus
                   required
                 />
@@ -154,8 +154,8 @@ const Login: React.FC = () => {
 
   // --- RENDER: LOGIN ---
   return (
-    <div className="min-h-screen bg-[#121212] flex flex-col items-center justify-center px-6 relative overflow-hidden animate-fade-in">
-      <SEO title="Đăng nhập Lọ Phim" description="Đăng nhập vào không gian giải trí của riêng bạn tại Lọ Phim." />
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6 relative overflow-hidden animate-fade-in">
+      <SEO title="Đăng nhập CineVault" description="Đăng nhập vào không gian giải trí của riêng bạn tại CineVault." />
       <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/10 rounded-full blur-[100px]" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-blue-500/10 rounded-full blur-[100px]" />
 
@@ -171,7 +171,7 @@ const Login: React.FC = () => {
         <div className="mb-8 relative group">
           <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full group-hover:bg-primary/30 transition-all duration-1000" />
           <div className="w-32 h-32 md:w-48 md:h-48 relative z-10 flex items-center justify-center animate-pulse">
-            <img src="/Assets/logo-no-text.webp" alt="Logo" className="w-full h-full object-contain drop-shadow-[0_0_30px_rgba(243,211,96,0.3)]" />
+            <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent-blue tracking-tighter text-2xl md:text-3xl">CineVault</span>
           </div>
         </div>
 
@@ -196,7 +196,7 @@ const Login: React.FC = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t('login_email_placeholder')}
-                className="w-full bg-[#1E1E1E] text-white pl-12 pr-6 py-4 rounded-2xl outline-none border border-white/5 focus:border-primary/50 transition-all placeholder:text-gray-600 text-sm font-bold shadow-xl"
+                className="w-full bg-surface text-white pl-12 pr-6 py-4 rounded-2xl outline-none border border-white/5 focus:border-primary/50 transition-all placeholder:text-gray-600 text-sm font-bold shadow-xl"
                 autoFocus
                 required
               />
@@ -221,7 +221,7 @@ const Login: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={t('login_password_placeholder')}
-                className="w-full bg-[#1E1E1E] text-white pl-12 pr-6 py-4 rounded-2xl outline-none border border-white/5 focus:border-primary/50 transition-all placeholder:text-gray-600 text-sm font-bold shadow-xl"
+                className="w-full bg-surface text-white pl-12 pr-6 py-4 rounded-2xl outline-none border border-white/5 focus:border-primary/50 transition-all placeholder:text-gray-600 text-sm font-bold shadow-xl"
                 required
               />
             </div>

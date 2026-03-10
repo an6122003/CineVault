@@ -101,12 +101,12 @@ const Navigation: React.FC<NavigationProps> = ({ showTopNav = true }) => {
     <>
       {showIOSInstructions && (
         <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-end md:items-center justify-center animate-fade-in" onClick={() => setShowIOSInstructions(false)}>
-          <div className="bg-[#1E1E1E] w-full max-w-md p-6 rounded-t-3xl md:rounded-3xl border-t md:border border-white/10 relative" onClick={e => e.stopPropagation()}>
+          <div className="bg-surface w-full max-w-md p-6 rounded-t-3xl md:rounded-3xl border-t md:border border-white/10 relative" onClick={e => e.stopPropagation()}>
             <button onClick={() => setShowIOSInstructions(false)} className="absolute top-4 right-4 text-gray-400 hover:text-white"><X size={24} /></button>
             <div className="flex flex-col items-center text-center space-y-4 pt-2">
-              <img src="/Assets/logo-no-text.webp" alt="Logo" className="w-16 h-16 object-contain drop-shadow-[0_0_10px_rgba(243,211,96,0.5)]" />
-              <h3 className="text-xl font-bold text-white">Install Lọ Phim</h3>
-              <p className="text-gray-400 text-sm">Add Lọ Phim to your home screen for the best experience.</p>
+              <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent-blue tracking-tighter text-2xl md:text-3xl">CineVault</span>
+              <h3 className="text-xl font-bold text-white">Install CineVault</h3>
+              <p className="text-gray-400 text-sm">Add CineVault to your home screen for the best experience.</p>
               <div className="w-full bg-black/20 rounded-xl p-4 space-y-3 text-left mt-4">
                 <div className="flex items-center gap-3 text-white"><Share size={20} className="text-blue-500" /><span>1. Tap the <span className="font-bold">Share</span> button.</span></div>
                 <div className="flex items-center gap-3 text-white"><PlusSquare size={20} /><span>2. Tap <span className="font-bold">Add to Home Screen</span>.</span></div>
@@ -117,11 +117,10 @@ const Navigation: React.FC<NavigationProps> = ({ showTopNav = true }) => {
       )}
 
       {showTopNav && (
-        <div className={`md:hidden fixed top-0 left-0 right-0 z-40 transition-all duration-500 px-4 flex items-center justify-between pt-[env(safe-area-inset-top)] border-b ${isScrolled ? 'bg-black/60 backdrop-blur-2xl pb-3 shadow-2xl border-white/5' : 'bg-black/0 pb-6 border-transparent'}`}>
+        <div className={`md:hidden fixed top-0 left-0 right-0 z-40 transition-all duration-500 px-4 flex items-center justify-between pt-[env(safe-area-inset-top)] border-b ${isScrolled ? 'bg-surface/70 backdrop-blur-2xl pb-3 shadow-2xl border-white/5' : 'bg-black/0 pb-6 border-transparent'}`}>
           <div className={`absolute inset-0 bg-gradient-to-b from-black/95 via-black/40 to-transparent -z-10 transition-opacity duration-500 ${isScrolled ? 'opacity-0' : 'opacity-100'}`} />
           <Link to="/" className="flex items-center gap-2 mt-2">
-            <img src="/Assets/logo-no-text.webp" alt="Logo" className="h-8 w-8 object-contain drop-shadow-lg" />
-            <span className="font-black text-primary tracking-tighter text-xl drop-shadow-md">LỌ PHIM</span>
+            <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent-blue tracking-tighter text-2xl md:text-3xl">CineVault</span>
           </Link>
           <div className="flex items-center gap-4 mt-2">
             {isInstallable && (
@@ -136,12 +135,11 @@ const Navigation: React.FC<NavigationProps> = ({ showTopNav = true }) => {
       )}
 
       {showTopNav && (
-        <div className={`hidden md:flex fixed top-0 left-0 right-0 z-50 transition-all duration-700 px-12 lg:px-20 items-center justify-between border-b ${isScrolled ? 'bg-black/60 backdrop-blur-3xl py-3 shadow-[0_8px_32px_rgba(0,0,0,0.5)] border-white/5' : 'bg-black/0 py-8 border-transparent'}`}>
+        <div className={`hidden md:flex fixed top-0 left-0 right-0 z-50 transition-all duration-700 px-12 lg:px-20 items-center justify-between border-b ${isScrolled ? 'bg-surface/70 backdrop-blur-3xl py-3 shadow-[0_8px_32px_rgba(0,0,0,0.5)] border-white/5' : 'bg-black/0 py-8 border-transparent'}`}>
           <div className={`absolute inset-0 bg-gradient-to-b from-black/95 via-black/20 to-transparent -z-10 transition-opacity duration-700 ${isScrolled ? 'opacity-0' : 'opacity-100'}`} />
           <div className="flex items-center gap-16">
             <Link to="/" className="flex items-center gap-3 group">
-              <img src="/Assets/logo-no-text.webp" alt="Logo" className="h-10 w-10 object-contain group-hover:scale-110 transition-transform duration-500" />
-              <span className="font-black text-primary tracking-tighter text-2xl group-hover:text-white transition-colors duration-300">LỌ PHIM</span>
+              <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent-blue tracking-tighter text-2xl md:text-3xl">CineVault</span>
             </Link>
             <div className="flex items-center gap-10">
               <Link to="/" className={`text-sm font-black tracking-widest uppercase transition-all duration-300 hover:scale-105 ${isActive('/')}`}>{t('nav_home')}</Link>
@@ -168,7 +166,7 @@ const Navigation: React.FC<NavigationProps> = ({ showTopNav = true }) => {
         </div>
       )}
 
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-[#121212]/95 backdrop-blur-lg border-t border-white/5 z-50 pb-safe">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-lg border-t border-white/5 z-50 pb-safe">
         <div className="flex justify-around items-center h-16">
           <Link to="/" className={`flex flex-col items-center gap-1 ${isActive('/')}`}><Home size={24} /><span className="text-[10px] font-medium">{t('nav_home')}</span></Link>
           <Link to="/search" className={`flex flex-col items-center gap-1 ${isActive('/search')}`}><Search size={24} /><span className="text-[10px] font-medium">{t('nav_search')}</span></Link>

@@ -39,7 +39,7 @@ const ContinueWatchingCard: React.FC<ContinueWatchingCardProps> = ({ item, onRem
         {/* Remove Button */}
         <button
           onClick={handleRemove}
-          className="absolute top-2 right-2 z-30 p-1.5 bg-black/60 backdrop-blur-md rounded-full text-white/70 hover:text-white hover:bg-red-500/80 transition-all opacity-100 md:opacity-0 md:group-hover/card:opacity-100 active:scale-90"
+          className="absolute top-2 right-2 z-30 p-1.5 bg-surface/70 backdrop-blur-md rounded-full text-white/70 hover:text-white hover:bg-red-500/80 transition-all opacity-100 md:opacity-0 md:group-hover/card:opacity-100 active:scale-90"
           title="Remove from history"
         >
           <X size={14} />
@@ -54,7 +54,7 @@ const ContinueWatchingCard: React.FC<ContinueWatchingCardProps> = ({ item, onRem
         {/* Progress Bar */}
         <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/20">
           <div
-            className="h-full bg-primary shadow-[0_0_5px_#F3D360] transition-all duration-700"
+            className="h-full bg-primary shadow-[0_0_5px_#10B981] transition-all duration-700"
             style={{ width: `${Math.max(2, progress)}%` }}
           />
         </div>

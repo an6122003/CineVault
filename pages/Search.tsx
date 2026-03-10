@@ -239,7 +239,7 @@ const Search: React.FC = () => {
                 <section>
                   <div className="flex items-center gap-2 text-primary mb-6">
                     <TrendingUp size={18} />
-                    <h2 className="text-sm font-bold uppercase tracking-wider">Trending on Lọ Phim</h2>
+                    <h2 className="text-sm font-bold uppercase tracking-wider">Trending on CineVault</h2>
                   </div>
                   <div className="flex overflow-x-auto gap-4 pb-4 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
                     {trending.map(movie => (

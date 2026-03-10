@@ -135,7 +135,7 @@ const AppRoutes = () => {
   }, []);
 
   return (
-    <div className="w-full min-h-screen bg-[#0a0a0a] relative text-white font-sans selection:bg-primary selection:text-black">
+    <div className="w-full min-h-screen bg-background relative text-white font-sans selection:bg-primary selection:text-black">
       {showTerms && <TermsModal onAccept={handleAcceptTerms} />}
       <Routes>
         {/* Public Routes */}

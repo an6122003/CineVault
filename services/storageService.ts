@@ -1,15 +1,15 @@
 import { WatchHistoryItem, MovieBase, EpisodeData, Playlist, AppSettings } from '../types';
 import { supabase } from './supabaseClient';
 
-const STORAGE_KEY_HISTORY = 'lophim_watch_history';
-const STORAGE_KEY_USER = 'lophim_user_creds';
-const STORAGE_KEY_WATCHLIST = 'lophim_watchlist';
-const STORAGE_KEY_PLAYLISTS = 'lophim_playlists';
-const STORAGE_KEY_SETTINGS = 'lophim_settings';
-const STORAGE_KEY_PREFERENCES = 'lophim_preferences';
-const STORAGE_KEY_TERMS = 'lophim_terms_accepted_v1';
-const STORAGE_KEY_SEARCH_KEYWORDS = 'lophim_search_keywords';
-const STORAGE_KEY_SEARCH_MOVIES = 'lophim_search_movies';
+const STORAGE_KEY_HISTORY = 'cinevault_watch_history';
+const STORAGE_KEY_USER = 'cinevault_user_creds';
+const STORAGE_KEY_WATCHLIST = 'cinevault_watchlist';
+const STORAGE_KEY_PLAYLISTS = 'cinevault_playlists';
+const STORAGE_KEY_SETTINGS = 'cinevault_settings';
+const STORAGE_KEY_PREFERENCES = 'cinevault_preferences';
+const STORAGE_KEY_TERMS = 'cinevault_terms_accepted_v1';
+const STORAGE_KEY_SEARCH_KEYWORDS = 'cinevault_search_keywords';
+const STORAGE_KEY_SEARCH_MOVIES = 'cinevault_search_movies';
 
 export interface UserProfile {
   name: string;

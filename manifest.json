@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Lọ Phim Streaming",
-  "short_name": "Lọ Phim",
-  "description": "Watch high-quality movies and series in a deep dark aesthetic interface. Phim hay vãi lọ!",
+  "name": "CineVault Streaming",
+  "short_name": "CineVault",
+  "description": "A modern UI/UX portfolio demonstration. Not for commercial use.",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
@@ -16,14 +16,14 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "/Assets/logo-no-text.webp",
-      "type": "image/webp",
+      "src": "/Assets/logo.png",
+      "type": "image/png",
       "sizes": "192x192",
       "purpose": "any"
     },
     {
-      "src": "/Assets/logo-no-text.webp",
-      "type": "image/webp",
+      "src": "/Assets/logo.png",
+      "type": "image/png",
       "sizes": "512x512",
       "purpose": "maskable"
     }

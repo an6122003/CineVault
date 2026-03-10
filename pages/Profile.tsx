@@ -134,10 +134,10 @@ const Profile: React.FC = () => {
 
   // Generic sub-view wrapper with back button
   const SubViewWrapper: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-    <div className="bg-[#0a0a0a] min-h-screen flex flex-col">
+    <div className="bg-background min-h-screen flex flex-col">
       <Navigation showTopNav={false} />
       <div className="flex-1 pb-24 animate-fade-in">
-        <div className="sticky top-0 z-40 bg-[#0a0a0a]/95 backdrop-blur-sm px-4 pb-4 pt-[calc(env(safe-area-inset-top)+1rem)] border-b border-white/5 md:pt-24">
+        <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm px-4 pb-4 pt-[calc(env(safe-area-inset-top)+1rem)] border-b border-white/5 md:pt-24">
           <div className="max-w-5xl mx-auto flex items-center gap-4">
             <BackButton onClick={() => { setSubView(null); setSelectedPlaylist(null); }} />
             <h1 className="text-xl font-bold text-white">{title}</h1>
@@ -212,7 +212,7 @@ const Profile: React.FC = () => {
         {announcements.length > 0 ? (
           <div className="space-y-4">
             {announcements.map((a: any) => (
-              <div key={a.id} className="relative w-full rounded-[20px] bg-[#16161c]/95 border border-white/10 shadow-2xl overflow-hidden animate-in fade-in duration-300 transform transition-all group hover:border-[#F0C850]/30 hover:shadow-[#F0C850]/5 hover:-translate-y-1">
+              <div key={a.id} className="relative w-full rounded-[20px] bg-[#1E293B]/95 border border-white/10 shadow-2xl overflow-hidden animate-in fade-in duration-300 transform transition-all group hover:border-[#10B981]/30 hover:shadow-[#10B981]/5 hover:-translate-y-1">
                 {/* Header background styling from modal */}
                 <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-[80px] pointer-events-none" />
 
@@ -221,37 +221,37 @@ const Profile: React.FC = () => {
                   <div className="flex items-center justify-between mb-5">
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/5 text-[10px] font-semibold tracking-widest uppercase text-gray-400">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#4EDCD4] animate-pulse" />
-                      Hệ thống
+                      System
                     </div>
-                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-widest bg-black/20 px-2 py-1 rounded-md">
-                      {new Date(a.created_at).toLocaleDateString('vi-VN')}
+                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-widest bg-black/20 px-2 py-1 rounded-xl">
+                      {new Date(a.created_at).toLocaleDateString('en-US')}
                     </span>
                   </div>
 
                   {(!a.message || a.message.includes('Sửa lỗi')) ? (
                     <>
                       {/* Gorgeous Update content matches Modal design exactly */}
-                      <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#F0F0F5] mb-1.5 leading-[1.3]">
-                        <span className="inline-block animate-bounce">🚀</span> Cập nhật tính năng & Sửa lỗi
+                      <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#F8FAFC] mb-1.5 leading-[1.3]">
+                        <span className="inline-block animate-bounce">🚀</span> Portfolio Update
                       </h3>
-                      <p className="text-sm font-medium text-[#F0F0F5]/60 mb-1.5">Trải nghiệm mới, mượt mà hơn</p>
+                      <p className="text-sm font-medium text-[#F8FAFC]/60 mb-1.5">Showcasing new frontend patterns</p>
 
-                      <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-gradient-to-br from-[#F0C850]/10 to-[#F0C850]/5 border border-[#F0C850]/20 mt-4 mb-7">
-                        <span className="text-[10px] font-bold tracking-[1.2px] uppercase text-[#C9A83A]">Phiên bản</span>
-                        <span className="text-[18px] font-black text-transparent bg-clip-text bg-gradient-to-br from-[#F0C850] to-[#FFE08A]">v1.2.1</span>
+                      <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-gradient-to-br from-[#10B981]/10 to-[#10B981]/5 border border-[#10B981]/20 mt-4 mb-7">
+                        <span className="text-[10px] font-bold tracking-[1.2px] uppercase text-[#059669]">Version</span>
+                        <span className="text-[18px] font-black text-transparent bg-clip-text bg-gradient-to-br from-[#10B981] to-[#34D399]">v2.0.0</span>
                       </div>
 
-                      <p className="text-sm leading-[1.7] text-[#F0F0F5]/65 mb-5">
-                        Lọ Phim vừa tung ra bản cập nhật nhỏ giúp tối ưu quá trình trải nghiệm và cập nhật tin tức của bạn mượt mà hơn:
+                      <p className="text-sm leading-[1.7] text-[#F8FAFC]/65 mb-5">
+                        CineVault has been completely updated to demonstrate complex UI architectures and modern React paradigms:
                       </p>
 
                       <div className="relative flex justify-center rounded-[14px] border border-white/10 bg-black/50 overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.3)] mb-5 group/image">
-                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-black/60 backdrop-blur-md border border-white/10 text-[10px] font-semibold tracking-[0.8px] uppercase text-white/60 z-10 transition-opacity group-hover/image:opacity-0">
+                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-xl bg-surface/70 backdrop-blur-md border border-white/10 text-[10px] font-semibold tracking-[0.8px] uppercase text-white/60 z-10 transition-opacity group-hover/image:opacity-0">
                           Preview
                         </span>
                         <img
                           src={a.image_url || "https://i.ibb.co/prQmtz5w/announcement-preview-v2-1772319575288.png"}
-                          alt="Lọ Phim Preview"
+                          alt="CineVault Preview"
                           className="max-w-full max-h-[300px] object-contain block transition-transform duration-500 group-hover/image:scale-[1.02]"
                         />
                       </div>
@@ -259,12 +259,12 @@ const Profile: React.FC = () => {
                       <div className="flex flex-col gap-3 mb-5">
                         <div className="flex gap-3.5 p-4 rounded-[14px] bg-white/[0.04] border border-white/10 hover:bg-white/[0.07] hover:border-white/20 transition-all hover:translate-x-1">
                           <div className="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center text-lg bg-gradient-to-br from-blue-500/15 to-blue-500/5 border border-blue-500/15">
-                            🖼️
+                            🎨
                           </div>
                           <div>
-                            <h4 className="text-[13.5px] font-bold text-[#F0F0F5] mb-1">Sửa lỗi hình ảnh</h4>
-                            <p className="text-[13px] leading-[1.6] text-[#F0F0F5]/65">
-                              Các hình ảnh trong thông báo giờ đây sẽ hiển thị trọn vẹn — không còn tình trạng bị cắt xén mất nội dung trên cả trang chủ lẫn trang Thông báo cá nhân.
+                            <h4 className="text-[13.5px] font-bold text-[#F8FAFC] mb-1">Glassmorphism Aesthetic</h4>
+                            <p className="text-[13px] leading-[1.6] text-[#F8FAFC]/65">
+                              Implemented deep layered blurs and a stunning "Premium Midnight" theme for an immersive experience.
                             </p>
                           </div>
                         </div>
@@ -274,49 +274,49 @@ const Profile: React.FC = () => {
                             ⚡
                           </div>
                           <div>
-                            <h4 className="text-[13.5px] font-bold text-[#F0F0F5] mb-1">Đóng nhanh thông báo</h4>
-                            <p className="text-[13px] leading-[1.6] text-[#F0F0F5]/65">
-                              Giờ đây bạn có thể tắt popup thông báo trang chủ nhanh chóng chỉ bằng cách click / chạm ra phía bên ngoài khung viền.
+                            <h4 className="text-[13.5px] font-bold text-[#F8FAFC] mb-1">State Management Mock</h4>
+                            <p className="text-[13px] leading-[1.6] text-[#F8FAFC]/65">
+                              Completely mocked state logic to handle navigation without requiring a real backend server.
                             </p>
                           </div>
                         </div>
                       </div>
 
-                      <Link to="/changelog" className="inline-flex items-center gap-2 mb-6 px-4 py-2.5 rounded-lg bg-gradient-to-br from-blue-500/10 to-teal-400/5 border border-blue-500/10 text-blue-400 text-[13px] font-semibold transition-all hover:bg-gradient-to-br hover:from-blue-500/15 hover:to-teal-400/10 hover:border-blue-500/20 hover:-translate-y-px">
-                        Xem chi tiết toàn bộ Lịch sử cập nhật
+                      <Link to="/changelog" className="inline-flex items-center gap-2 mb-6 px-4 py-2.5 rounded-2xl bg-gradient-to-br from-blue-500/10 to-teal-400/5 border border-blue-500/10 text-blue-400 text-[13px] font-semibold transition-all hover:bg-gradient-to-br hover:from-blue-500/15 hover:to-teal-400/10 hover:border-blue-500/20 hover:-translate-y-px">
+                        View Developer Changelog
                         <ChevronRight size={14} />
                       </Link>
 
                       {/* Reload Instructions */}
-                      <div className="p-5 rounded-[14px] bg-gradient-to-br from-[#F0C850]/5 to-[#F0C850]/[0.01] border border-[#F0C850]/10">
-                        <div className="text-[13px] font-bold text-[#F0C850] mb-3.5 flex items-center gap-2">
+                      <div className="p-5 rounded-[14px] bg-gradient-to-br from-[#10B981]/5 to-[#10B981]/[0.01] border border-[#10B981]/10">
+                        <div className="text-[13px] font-bold text-[#10B981] mb-3.5 flex items-center gap-2">
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <polyline points="23 4 23 10 17 10" />
                             <path d="M20.49 15a9 9 1 1-2.12-9.36L23 10" />
                           </svg>
-                          Cập nhật bằng cách reload trang
+                          Update by reloading the page
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div className="flex items-start gap-3 p-3.5 rounded-xl bg-black/20 border border-white/5">
-                            <div className="shrink-0 w-9 h-9 rounded-lg flex items-center justify-center bg-white/5 border border-white/5 text-gray-400">
+                            <div className="shrink-0 w-9 h-9 rounded-2xl flex items-center justify-center bg-white/5 border border-white/5 text-gray-400">
                               <span className="text-[16px] leading-none mb-0.5">📱</span>
                             </div>
                             <div>
-                              <div className="text-[11px] font-bold tracking-[0.8px] uppercase text-gray-400 mb-1">Điện thoại</div>
+                              <div className="text-[11px] font-bold tracking-[0.8px] uppercase text-gray-400 mb-1">Mobile</div>
                               <div className="text-[12.5px] leading-[1.55] text-gray-400">
-                                Kéo màn hình từ trên xuống ở phần trang chủ
+                                Pull down to refresh on the home page
                               </div>
                             </div>
                           </div>
 
                           <div className="flex items-start gap-3 p-3.5 rounded-xl bg-black/20 border border-white/5">
-                            <div className="shrink-0 w-9 h-9 rounded-lg flex items-center justify-center bg-white/5 border border-white/5 text-gray-400">
+                            <div className="shrink-0 w-9 h-9 rounded-2xl flex items-center justify-center bg-white/5 border border-white/5 text-gray-400">
                               <span className="text-[16px] leading-none mb-0.5">💻</span>
                             </div>
                             <div>
-                              <div className="text-[11px] font-bold tracking-[0.8px] uppercase text-gray-400 mb-1">Máy tính</div>
+                              <div className="text-[11px] font-bold tracking-[0.8px] uppercase text-gray-400 mb-1">Desktop</div>
                               <div className="text-[12.5px] leading-[1.55] text-gray-400">
-                                Nhấn giữ <span className="inline-block px-1.5 py-px rounded bg-white/10 border border-white/10 text-[11px] font-semibold text-white font-mono">Shift</span> và bấm <span className="inline-block px-1.5 py-px rounded bg-white/10 border border-white/10 text-[11px] font-semibold text-white font-mono">⟳</span> Reload
+                                Hold <span className="inline-block px-1.5 py-px rounded-xl bg-white/10 border border-white/10 text-[11px] font-semibold text-white font-mono">Shift</span> and press <span className="inline-block px-1.5 py-px rounded-xl bg-white/10 border border-white/10 text-[11px] font-semibold text-white font-mono">⟳</span> Reload
                               </div>
                             </div>
                           </div>
@@ -336,7 +336,7 @@ const Profile: React.FC = () => {
                         </div>
                       )}
                       {a.message && (
-                        <div className="text-sm leading-[1.7] text-[#F0F0F5]/80">
+                        <div className="text-sm leading-[1.7] text-[#F8FAFC]/80">
                           <MarkdownRenderer content={a.message} />
                         </div>
                       )}
@@ -363,7 +363,7 @@ const Profile: React.FC = () => {
             { q: 'Làm sao để lưu phim?', a: 'Bấm nút "Thêm vào danh sách" trên trang chi tiết phim.' },
             { q: 'Phim không load được?', a: 'Thử đổi nguồn phim trong cài đặt hoặc thử lại sau.' },
             { q: 'Làm sao đồng bộ dữ liệu?', a: 'Đăng nhập bằng tài khoản để tự động đồng bộ dữ liệu cloud.' },
-            { q: 'Liên hệ hỗ trợ', a: 'Gửi email đến support@lophim.app để được hỗ trợ.' },
+            { q: 'Liên hệ hỗ trợ', a: 'Gửi email đến support@cinevault.app để được hỗ trợ.' },
           ].map((faq, i) => (
             <details key={i} className="bg-surface-light/40 border border-white/5 rounded-2xl overflow-hidden group">
               <summary className="px-5 py-4 text-white font-medium cursor-pointer list-none flex items-center justify-between hover:bg-white/5 transition-colors">
@@ -386,10 +386,10 @@ const Profile: React.FC = () => {
           {showCreatePlaylist ? (
             <form onSubmit={handleCreatePlaylist} className="bg-surface-light/40 p-5 rounded-2xl border border-white/10">
               <h3 className="text-white font-bold mb-3">Tạo playlist mới</h3>
-              <input autoFocus type="text" placeholder="Tên playlist" value={newPlaylistName} onChange={(e) => setNewPlaylistName(e.target.value)} className="w-full bg-black/30 text-white px-4 py-3 rounded-lg outline-none border border-white/10 focus:border-primary mb-3" />
+              <input autoFocus type="text" placeholder="Tên playlist" value={newPlaylistName} onChange={(e) => setNewPlaylistName(e.target.value)} className="w-full bg-black/30 text-white px-4 py-3 rounded-2xl outline-none border border-white/10 focus:border-primary mb-3" />
               <div className="flex gap-3">
-                <button type="submit" disabled={!newPlaylistName.trim()} className="flex-1 bg-primary text-black font-bold py-3 rounded-lg hover:bg-yellow-400 disabled:opacity-50">Tạo</button>
-                <button type="button" onClick={() => setShowCreatePlaylist(false)} className="px-6 py-3 bg-white/5 text-white rounded-lg hover:bg-white/10">Huỷ</button>
+                <button type="submit" disabled={!newPlaylistName.trim()} className="flex-1 bg-primary text-black font-bold py-3 rounded-2xl hover:bg-yellow-400 disabled:opacity-50">Tạo</button>
+                <button type="button" onClick={() => setShowCreatePlaylist(false)} className="px-6 py-3 bg-white/5 text-white rounded-2xl hover:bg-white/10">Huỷ</button>
               </div>
             </form>
           ) : (
@@ -447,8 +447,8 @@ const Profile: React.FC = () => {
 
   // ----- MAIN PROFILE VIEW -----
   return (
-    <div className="bg-[#0a0a0a] min-h-screen flex flex-col">
-      <SEO title={`${user.name} - Hồ sơ cá nhân`} description={`Hồ sơ cá nhân và danh sách xem phim của ${user.name} trên Lọ Phim.`} />
+    <div className="bg-background min-h-screen flex flex-col">
+      <SEO title={`${user.name} - Hồ sơ cá nhân`} description={`Hồ sơ cá nhân và danh sách xem phim của ${user.name} trên CineVault.`} />
       <Navigation showTopNav={false} />
 
       <div className="flex-1 pb-24 pt-0 md:pt-24 animate-fade-in">
@@ -471,14 +471,14 @@ const Profile: React.FC = () => {
               <div className="relative mb-4">
                 {/* Outer gold ring */}
                 <div className="w-[108px] h-[108px] rounded-full p-[3px] bg-gradient-to-br from-primary via-primary-light to-primary-dark shadow-lg shadow-primary/20">
-                  <div className="w-full h-full rounded-full p-[3px] bg-[#0a0a0a]">
+                  <div className="w-full h-full rounded-full p-[3px] bg-background">
                     <div className="w-full h-full rounded-full overflow-hidden">
                       <img src={user.avatar} alt="Profile" className="w-full h-full object-cover" />
                     </div>
                   </div>
                 </div>
                 {/* Badge */}
-                <div className="absolute -bottom-1 -right-1 w-7 h-7 bg-primary rounded-full flex items-center justify-center border-[3px] border-[#0a0a0a]">
+                <div className="absolute -bottom-1 -right-1 w-7 h-7 bg-primary rounded-full flex items-center justify-center border-[3px] border-[#0F172A]">
                   <CheckCircle2 size={14} className="text-black" />
                 </div>
               </div>
@@ -526,13 +526,13 @@ const Profile: React.FC = () => {
               {/* Avatar with golden ring */}
               <div className="relative">
                 <div className="w-24 h-24 rounded-full p-[3px] bg-gradient-to-br from-primary via-primary-light to-primary-dark">
-                  <div className="w-full h-full rounded-full p-[3px] bg-[#0a0a0a]">
+                  <div className="w-full h-full rounded-full p-[3px] bg-background">
                     <div className="w-full h-full rounded-full overflow-hidden">
                       <img src={user.avatar} alt="Profile" className="w-full h-full object-cover" />
                     </div>
                   </div>
                 </div>
-                <div className="absolute -bottom-0.5 -right-0.5 w-7 h-7 bg-primary rounded-full flex items-center justify-center border-[3px] border-[#0a0a0a]">
+                <div className="absolute -bottom-0.5 -right-0.5 w-7 h-7 bg-primary rounded-full flex items-center justify-center border-[3px] border-[#0F172A]">
                   <CheckCircle2 size={14} className="text-black" />
                 </div>
               </div>
@@ -757,7 +757,7 @@ const HistoryListItem: React.FC<HistoryListItemProps> = ({ item, onRemove }) => 
   return (
     <div className="flex gap-3 bg-[#1a1a1a]/60 rounded-xl p-3 border border-white/5 hover:border-primary/20 transition-colors relative group">
       <Link to={`/movie/${item.movie.slug}`} className="flex-1 flex gap-3 min-w-0">
-        <div className="relative w-24 h-14 rounded-lg overflow-hidden shrink-0 bg-surface">
+        <div className="relative w-24 h-14 rounded-2xl overflow-hidden shrink-0 bg-surface">
           <img src={getImageUrl(item.movie.poster_url || item.movie.thumb_url)} alt={item.movie.name} className="w-full h-full object-cover opacity-80" />
 
           {/* Individual Remove Button on Thumbnail */}
@@ -767,7 +767,7 @@ const HistoryListItem: React.FC<HistoryListItemProps> = ({ item, onRemove }) => 
               e.stopPropagation();
               onRemove?.(e, item)
             }}
-            className="absolute top-1 right-1 z-30 p-1 bg-black/60 backdrop-blur-md rounded-full text-white/70 hover:text-white hover:bg-red-500/80 transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100"
+            className="absolute top-1 right-1 z-30 p-1 bg-surface/70 backdrop-blur-md rounded-full text-white/70 hover:text-white hover:bg-red-500/80 transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100"
           >
             <X size={10} />
           </button>

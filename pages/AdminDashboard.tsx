@@ -31,7 +31,7 @@ interface AuthUser {
 type AdminTab = 'dashboard' | 'users' | 'content' | 'notifications' | 'reports' | 'system';
 
 // ───────────── CONSTANTS ─────────────
-const COLORS = ['#F3D360', '#3b82f6', '#10b981', '#f43f5e', '#a855f7', '#f97316', '#06b6d4', '#ec4899'];
+const COLORS = ['#10B981', '#3b82f6', '#10b981', '#f43f5e', '#a855f7', '#f97316', '#06b6d4', '#ec4899'];
 
 const ADMIN_EMAIL = 'tinfood';
 
@@ -67,7 +67,7 @@ const StatCard: React.FC<{ title: string; value: string | number; icon: any; tre
     <div className="bg-[#111]/80 border border-white/5 rounded-2xl p-5 relative overflow-hidden group hover:border-white/10 transition-all">
         <div className="flex justify-between items-start mb-3">
             <div className={`p-2.5 rounded-xl bg-${color === 'primary' ? 'primary' : color}/10`}>
-                <Icon size={20} className={`text-${color === 'primary' ? 'primary' : color}`} style={{ color: color === 'primary' ? '#F3D360' : color }} />
+                <Icon size={20} className={`text-${color === 'primary' ? 'primary' : color}`} style={{ color: color === 'primary' ? '#10B981' : color }} />
             </div>
             {trend !== undefined && (
                 <div className={`flex items-center gap-0.5 text-xs font-bold px-2 py-0.5 rounded-full ${trend >= 0 ? 'text-green-400 bg-green-400/10' : 'text-red-400 bg-red-400/10'}`}>
@@ -335,7 +335,7 @@ const AdminDashboard: React.FC = () => {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
                 <StatCard title="Total Watchlist Items" value={analytics?.totalWatchlistItems || 0} icon={Bookmark} color="#f97316" />
                 <StatCard title="Total Playlists" value={analytics?.totalPlaylists || 0} icon={List} color="#ec4899" />
-                <StatCard title="Heavy Users (>20 films)" value={analytics?.heavyUsers || 0} icon={Star} color="#F3D360" />
+                <StatCard title="Heavy Users (>20 films)" value={analytics?.heavyUsers || 0} icon={Star} color="#10B981" />
                 <StatCard title="Dormant Users (0 films)" value={analytics?.dormantUsers || 0} icon={AlertTriangle} color="#f43f5e" />
             </div>
 
@@ -710,7 +710,7 @@ const AdminDashboard: React.FC = () => {
                             .map(([slug, info], i) => (
                                 <div key={slug} className="flex items-center gap-3 bg-white/[0.02] px-4 py-3 rounded-xl hover:bg-white/[0.04] transition-colors">
                                     <span className="text-primary font-black text-sm w-6">#{i + 1}</span>
-                                    <div className="w-10 h-6 rounded overflow-hidden bg-surface shrink-0">
+                                    <div className="w-10 h-6 rounded-xl overflow-hidden bg-surface shrink-0">
                                         {info.thumb && <img src={info.thumb} alt="" className="w-full h-full object-cover" />}
                                     </div>
                                     <span className="flex-1 text-white font-medium text-sm truncate">{info.name}</span>
@@ -838,7 +838,7 @@ const AdminDashboard: React.FC = () => {
                             {announcements.map((ann) => (
                                 <div key={ann.id} className="bg-black/40 border border-white/5 p-4 rounded-xl flex gap-4">
                                     {ann.image_url && (
-                                        <div className="w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-black">
+                                        <div className="w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-black">
                                             <img src={ann.image_url} alt="" className="w-full h-full object-cover" />
                                         </div>
                                     )}
@@ -849,10 +849,10 @@ const AdminDashboard: React.FC = () => {
                                         </div>
                                     </div>
                                     <div className="flex flex-col gap-2 shrink-0">
-                                        <button onClick={() => handleEdit(ann)} className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center hover:bg-blue-500/20 transition-colors">
+                                        <button onClick={() => handleEdit(ann)} className="w-8 h-8 rounded-2xl bg-blue-500/10 text-blue-400 flex items-center justify-center hover:bg-blue-500/20 transition-colors">
                                             <Edit2 size={14} />
                                         </button>
-                                        <button onClick={() => handleDelete(ann.id)} className="w-8 h-8 rounded-lg bg-red-500/10 text-red-400 flex items-center justify-center hover:bg-red-500/20 transition-colors">
+                                        <button onClick={() => handleDelete(ann.id)} className="w-8 h-8 rounded-2xl bg-red-500/10 text-red-400 flex items-center justify-center hover:bg-red-500/20 transition-colors">
                                             <Trash2 size={14} />
                                         </button>
                                     </div>
@@ -1048,17 +1048,17 @@ const AdminDashboard: React.FC = () => {
         <div className="bg-[#050505] min-h-screen flex font-sans selection:bg-primary selection:text-black">
             {/* Mobile Overlay */}
             {sidebarOpen && (
-                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 md:hidden" onClick={() => setSidebarOpen(false)} />
+                <div className="fixed inset-0 bg-surface/70 backdrop-blur-sm z-50 md:hidden" onClick={() => setSidebarOpen(false)} />
             )}
 
             {/* Sidebar */}
-            <aside className={`fixed md:sticky top-0 left-0 h-screen w-64 bg-[#0a0a0a] border-r border-white/5 z-50 flex flex-col transition-transform duration-300 md:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+            <aside className={`fixed md:sticky top-0 left-0 h-screen w-64 bg-background border-r border-white/5 z-50 flex flex-col transition-transform duration-300 md:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
                 {/* Logo */}
                 <div className="p-5 border-b border-white/5 flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                        <img src="/Assets/logo-no-text.webp" alt="Logo" className="h-8 w-8 object-contain" />
+                        <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent-blue tracking-tighter text-2xl md:text-3xl">CineVault</span>
                         <div>
-                            <span className="font-black text-primary text-sm tracking-tight block">LỌ PHIM</span>
+                            <span className="font-black text-primary text-sm tracking-tight block">CineVault</span>
                             <span className="text-[9px] text-gray-500 font-bold uppercase tracking-widest">Admin Panel</span>
                         </div>
                     </div>

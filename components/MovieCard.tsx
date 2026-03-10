@@ -64,7 +64,7 @@ const MovieCard: React.FC<MovieCardProps> = ({ movie, className = '', onRemove }
         {onRemove && (
           <button
             onClick={handleRemove}
-            className="absolute top-2 right-2 z-30 p-1.5 bg-black/60 backdrop-blur-md rounded-full text-white/70 hover:text-white hover:bg-red-500/80 transition-all opacity-100 md:opacity-0 md:group-hover/card:opacity-100 active:scale-90 shadow-md"
+            className="absolute top-2 right-2 z-30 p-1.5 bg-surface/70 backdrop-blur-md rounded-full text-white/70 hover:text-white hover:bg-red-500/80 transition-all opacity-100 md:opacity-0 md:group-hover/card:opacity-100 active:scale-90 shadow-md"
             title="Remove from history"
           >
             <X size={14} />
@@ -73,11 +73,11 @@ const MovieCard: React.FC<MovieCardProps> = ({ movie, className = '', onRemove }
 
         {/* Badges */}
         <div className="absolute top-1.5 left-1.5 flex flex-col gap-1 pointer-events-none">
-          <div className="bg-primary text-black text-[9px] md:text-[10px] font-black px-1.5 py-0.5 rounded shadow-md uppercase">
+          <div className="bg-primary text-black text-[9px] md:text-[10px] font-black px-1.5 py-0.5 rounded-xl shadow-md uppercase">
             {movie.quality || 'HD'}
           </div>
           {(movie.lang?.toLowerCase().includes('thuyết minh') || movie.lang?.toLowerCase().includes('dub')) && (
-            <div className="bg-[#E50914] text-white text-[9px] md:text-[10px] font-black px-1.5 py-0.5 rounded shadow-md uppercase border border-white/10">
+            <div className="bg-[#E50914] text-white text-[9px] md:text-[10px] font-black px-1.5 py-0.5 rounded-xl shadow-md uppercase border border-white/10">
               TM
             </div>
           )}

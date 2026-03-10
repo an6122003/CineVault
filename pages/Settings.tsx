@@ -78,7 +78,7 @@ const Settings: React.FC = () => {
         {!isInstalled && deferredPrompt && (
           <section className="animate-fade-in">
             <div className="bg-gradient-to-r from-primary to-yellow-400 rounded-2xl p-1">
-              <div className="bg-[#121212] rounded-xl p-5 flex items-center justify-between">
+              <div className="bg-background rounded-xl p-5 flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 bg-primary/20 rounded-xl flex items-center justify-center text-primary">
                     <Smartphone size={24} />
@@ -90,7 +90,7 @@ const Settings: React.FC = () => {
                 </div>
                 <button
                   onClick={handleInstallClick}
-                  className="bg-primary text-black font-bold px-4 py-2 rounded-lg text-sm hover:scale-105 transition-transform"
+                  className="bg-primary text-black font-bold px-4 py-2 rounded-2xl text-sm hover:scale-105 transition-transform"
                 >
                   Install
                 </button>
@@ -187,7 +187,7 @@ const Settings: React.FC = () => {
           <div className="bg-surface rounded-2xl p-4 md:p-6 border border-white/5">
             <div className="flex bg-black/40 rounded-xl p-1 mb-4 relative">
               <div
-                className={`absolute top-1 bottom-1 w-[48%] bg-primary/20 border border-primary/50 rounded-lg transition-all duration-300 ${settings.performanceMode === 'beauty' ? 'left-1' : 'left-[51%]'}`}
+                className={`absolute top-1 bottom-1 w-[48%] bg-primary/20 border border-primary/50 rounded-2xl transition-all duration-300 ${settings.performanceMode === 'beauty' ? 'left-1' : 'left-[51%]'}`}
               />
 
               <button
@@ -263,7 +263,7 @@ const Settings: React.FC = () => {
                   <button
                     key={val}
                     onClick={() => handleSave({ skipInterval: val })}
-                    className={`py-2 md:py-3 rounded-lg text-sm font-bold transition-all ${settings.skipInterval === val ? 'bg-primary text-black' : 'bg-black/30 text-gray-400 hover:bg-white/10'}`}
+                    className={`py-2 md:py-3 rounded-2xl text-sm font-bold transition-all ${settings.skipInterval === val ? 'bg-primary text-black' : 'bg-black/30 text-gray-400 hover:bg-white/10'}`}
                   >
                     {val}s
                   </button>
@@ -295,13 +295,13 @@ const Settings: React.FC = () => {
                 <div className="flex gap-3">
                   <button
                     onClick={handleClearHistory}
-                    className="bg-red-500 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-red-600"
+                    className="bg-red-500 text-white text-xs font-bold px-4 py-2 rounded-2xl hover:bg-red-600"
                   >
                     Confirm
                   </button>
                   <button
                     onClick={() => setShowClearConfirm(false)}
-                    className="bg-white/10 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-white/20"
+                    className="bg-white/10 text-white text-xs font-bold px-4 py-2 rounded-2xl hover:bg-white/20"
                   >
                     {t('settings_cancel')}
                   </button>
@@ -324,7 +324,7 @@ const Settings: React.FC = () => {
               className="w-full flex items-center justify-between p-4 md:p-5 hover:bg-white/5 transition-colors"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-gray-300">
+                <div className="w-10 h-10 rounded-2xl bg-white/5 flex items-center justify-center text-gray-300">
                   <FileText size={20} />
                 </div>
                 <div className="flex flex-col items-start">
@@ -339,7 +339,7 @@ const Settings: React.FC = () => {
 
         {/* Version Footer */}
         <button onClick={() => navigate('/changelog')} className="w-full text-center pt-4 opacity-30 hover:opacity-100 transition-opacity pb-8">
-          <h3 className="text-white font-bold text-sm">LoPhim v1.2.0 - Lịch sử cập nhật</h3>
+          <h3 className="text-white font-bold text-sm">CineVault v2.0.0 - Changelog</h3>
         </button>
 
       </div>

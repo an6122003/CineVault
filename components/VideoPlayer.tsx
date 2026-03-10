@@ -1357,7 +1357,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
             height: 12px;
             width: 12px;
             border-radius: 50%;
-            background: #F3D360;
+            background: #10B981;
             cursor: pointer;
             border: none;
           }
@@ -1486,7 +1486,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
       {/* Gesture Feedback Center Icon */}
       {gestureFeedback && (
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-black/60 backdrop-blur-md rounded-2xl p-6 flex flex-col items-center justify-center z-50 animate-in fade-in zoom-in duration-200">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface/70 backdrop-blur-md rounded-2xl p-6 flex flex-col items-center justify-center z-50 animate-in fade-in zoom-in duration-200">
           {gestureFeedback.type === 'volume' ? (
             <>
               {gestureFeedback.value === 0 ? <VolumeX size={48} className="text-white mb-2" /> : <Volume2 size={48} className="text-white mb-2" />}
@@ -1522,7 +1522,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
       {showExitConfirm && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-sm animate-fade-in p-4">
-          <div className="bg-[#1E1E1E] p-6 rounded-2xl border border-white/10 max-w-sm w-full shadow-2xl transform scale-100">
+          <div className="bg-surface p-6 rounded-2xl border border-white/10 max-w-sm w-full shadow-2xl transform scale-100">
             <h3 className="text-xl font-bold text-white mb-2">Stop Watching?</h3>
             <p className="text-gray-400 text-sm mb-6">Your progress will be saved so you can pick up where you left off.</p>
             <div className="flex gap-3">
@@ -1542,7 +1542,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         {showSkipIntro && (
           <button
             onClick={(e) => { e.stopPropagation(); handleSkipIntro(); }}
-            className="bg-white/10 text-white backdrop-blur-md border border-white/20 px-4 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-white/20 transition-all animate-fade-in"
+            className="bg-white/10 text-white backdrop-blur-md border border-white/20 px-4 py-2 rounded-2xl font-bold flex items-center gap-2 hover:bg-white/20 transition-all animate-fade-in"
           >
             Skip Intro <ChevronsRight size={16} />
           </button>
@@ -1550,7 +1550,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         {showSkipRecap && (
           <button
             onClick={(e) => { e.stopPropagation(); handleSkipRecap(); }}
-            className="bg-white/10 text-white backdrop-blur-md border border-white/20 px-4 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-white/20 transition-all animate-fade-in"
+            className="bg-white/10 text-white backdrop-blur-md border border-white/20 px-4 py-2 rounded-2xl font-bold flex items-center gap-2 hover:bg-white/20 transition-all animate-fade-in"
           >
             Skip Recap <ChevronsRight size={16} />
           </button>
@@ -1569,7 +1569,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
             className={`
               ${autoPlayCountdown !== null
                 ? 'bg-black/80 p-4 md:p-5 rounded-2xl flex-col items-end w-[220px] md:w-[280px]'
-                : 'bg-black/40 hover:bg-black/60 p-1.5 md:p-2 pr-3 md:pr-4 rounded-full flex-row items-center gap-3 md:gap-4 cursor-pointer group'} 
+                : 'bg-black/40 hover:bg-surface/70 p-1.5 md:p-2 pr-3 md:pr-4 rounded-full flex-row items-center gap-3 md:gap-4 cursor-pointer group'} 
               backdrop-blur-xl border border-white/10 flex shadow-2xl transition-all duration-500 relative
             `}
           >
@@ -1791,7 +1791,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
               >
                 {hoverPos !== null && hoverTime !== null && (
                   <div
-                    className="absolute bottom-full mb-2 bg-white/10 backdrop-blur-md text-white text-[10px] md:text-xs font-bold px-2 py-1 rounded border border-white/10 pointer-events-none transform -translate-x-1/2"
+                    className="absolute bottom-full mb-2 bg-white/10 backdrop-blur-md text-white text-[10px] md:text-xs font-bold px-2 py-1 rounded-xl border border-white/10 pointer-events-none transform -translate-x-1/2"
                     style={{ left: `${hoverPos}%` }}
                   >
                     {formatTime(hoverTime)}
@@ -1842,7 +1842,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       {activeMenu !== 'none' && (
         <div className="absolute inset-0 z-50 flex justify-end">
           <div className="absolute inset-0 bg-black/40" onClick={() => setActiveMenu('none')} />
-          <div className="w-72 md:w-96 h-full bg-[#121212]/95 backdrop-blur-xl border-l border-white/10 flex flex-col animate-in slide-in-from-right duration-300">
+          <div className="w-72 md:w-96 h-full bg-background/95 backdrop-blur-xl border-l border-white/10 flex flex-col animate-in slide-in-from-right duration-300">
             <div className="flex items-center justify-between p-4 md:p-6 border-b border-white/5">
               <h3 className="text-white font-black uppercase tracking-widest text-sm md:text-lg">
                 {activeMenu === 'episodes' && t('detail_episodes')}

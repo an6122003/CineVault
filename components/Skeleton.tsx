@@ -9,10 +9,10 @@ export const SkeletonCard = () => (
         <div className="relative aspect-[2/3] bg-white/5 rounded-xl md:rounded-2xl overflow-hidden">
             <Shimmer />
         </div>
-        <div className="h-4 w-3/4 bg-white/5 rounded overflow-hidden relative">
+        <div className="h-4 w-3/4 bg-white/5 rounded-xl overflow-hidden relative">
             <Shimmer />
         </div>
-        <div className="h-4 w-1/2 bg-white/5 rounded overflow-hidden relative">
+        <div className="h-4 w-1/2 bg-white/5 rounded-xl overflow-hidden relative">
             <Shimmer />
         </div>
     </div>
@@ -22,10 +22,10 @@ export const SkeletonHero = () => (
     <div className="relative w-full aspect-[9/16] md:aspect-[21/9] bg-white/5 overflow-hidden">
         <Shimmer />
         <div className="absolute bottom-0 left-0 right-0 p-4 md:p-12 space-y-4">
-            <div className="h-8 md:h-16 w-1/2 bg-white/10 rounded-lg overflow-hidden relative">
+            <div className="h-8 md:h-16 w-1/2 bg-white/10 rounded-2xl overflow-hidden relative">
                 <Shimmer />
             </div>
-            <div className="h-4 w-1/3 bg-white/10 rounded-md overflow-hidden relative">
+            <div className="h-4 w-1/3 bg-white/10 rounded-xl overflow-hidden relative">
                 <Shimmer />
             </div>
             <div className="flex gap-4">
@@ -43,7 +43,7 @@ export const SkeletonHero = () => (
 export const SkeletonRow = ({ title = true }: { title?: boolean }) => (
     <div className="mb-8 md:mb-12">
         {title && (
-            <div className="h-7 w-48 bg-white/5 rounded-md mb-6 overflow-hidden relative">
+            <div className="h-7 w-48 bg-white/5 rounded-xl mb-6 overflow-hidden relative">
                 <Shimmer />
             </div>
         )}
@@ -68,17 +68,17 @@ export const SkeletonDetail = () => (
         <div className="relative w-full aspect-[4/5] md:aspect-[21/9] bg-white/5 overflow-hidden">
             <Shimmer />
             <div className="absolute inset-x-0 bottom-0 p-6 md:p-12 space-y-6 bg-gradient-to-t from-background to-transparent pt-32">
-                <div className="h-8 md:h-16 w-3/4 md:w-1/2 bg-white/10 rounded-lg overflow-hidden relative">
+                <div className="h-8 md:h-16 w-3/4 md:w-1/2 bg-white/10 rounded-2xl overflow-hidden relative">
                     <Shimmer />
                 </div>
                 <div className="flex gap-3">
-                    <div className="h-5 w-24 bg-white/10 rounded overflow-hidden relative">
+                    <div className="h-5 w-24 bg-white/10 rounded-xl overflow-hidden relative">
                         <Shimmer />
                     </div>
-                    <div className="h-5 w-24 bg-white/10 rounded overflow-hidden relative">
+                    <div className="h-5 w-24 bg-white/10 rounded-xl overflow-hidden relative">
                         <Shimmer />
                     </div>
-                    <div className="h-5 w-24 bg-white/10 rounded overflow-hidden relative">
+                    <div className="h-5 w-24 bg-white/10 rounded-xl overflow-hidden relative">
                         <Shimmer />
                     </div>
                 </div>
@@ -95,32 +95,32 @@ export const SkeletonDetail = () => (
         <div className="p-6 md:px-12 max-w-7xl mx-auto space-y-10">
             {/* Episodes Grid Placeholder */}
             <div className="space-y-4">
-                <div className="h-6 w-32 bg-white/5 rounded relative overflow-hidden"><Shimmer /></div>
+                <div className="h-6 w-32 bg-white/5 rounded-xl relative overflow-hidden"><Shimmer /></div>
                 <div className="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12 gap-2">
                     {[...Array(24)].map((_, i) => (
-                        <div key={i} className="h-10 rounded-lg bg-white/5 relative overflow-hidden"><Shimmer /></div>
+                        <div key={i} className="h-10 rounded-2xl bg-white/5 relative overflow-hidden"><Shimmer /></div>
                     ))}
                 </div>
             </div>
 
             {/* Storyline Placeholder */}
             <div className="space-y-3">
-                <div className="h-6 w-40 bg-white/5 rounded relative overflow-hidden mb-2"><Shimmer /></div>
-                <div className="h-4 w-full bg-white/5 rounded relative overflow-hidden"><Shimmer /></div>
-                <div className="h-4 w-full bg-white/5 rounded relative overflow-hidden"><Shimmer /></div>
-                <div className="h-4 w-2/3 bg-white/5 rounded relative overflow-hidden"><Shimmer /></div>
+                <div className="h-6 w-40 bg-white/5 rounded-xl relative overflow-hidden mb-2"><Shimmer /></div>
+                <div className="h-4 w-full bg-white/5 rounded-xl relative overflow-hidden"><Shimmer /></div>
+                <div className="h-4 w-full bg-white/5 rounded-xl relative overflow-hidden"><Shimmer /></div>
+                <div className="h-4 w-2/3 bg-white/5 rounded-xl relative overflow-hidden"><Shimmer /></div>
             </div>
 
             {/* Cast Placeholder */}
             <div className="space-y-4">
-                <div className="h-6 w-32 bg-white/5 rounded relative overflow-hidden mb-2"><Shimmer /></div>
+                <div className="h-6 w-32 bg-white/5 rounded-xl relative overflow-hidden mb-2"><Shimmer /></div>
                 <div className="flex gap-4 overflow-hidden">
                     {[...Array(8)].map((_, i) => (
                         <div key={i} className="shrink-0 flex flex-col items-center gap-2">
                             <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-white/5 overflow-hidden relative">
                                 <Shimmer />
                             </div>
-                            <div className="h-3 w-16 bg-white/5 rounded relative overflow-hidden"><Shimmer /></div>
+                            <div className="h-3 w-16 bg-white/5 rounded-xl relative overflow-hidden"><Shimmer /></div>
                         </div>
                     ))}
                 </div>
@@ -128,7 +128,7 @@ export const SkeletonDetail = () => (
 
             {/* Crew Placeholder */}
             <div className="space-y-4">
-                <div className="h-6 w-32 bg-white/5 rounded relative overflow-hidden mb-2"><Shimmer /></div>
+                <div className="h-6 w-32 bg-white/5 rounded-xl relative overflow-hidden mb-2"><Shimmer /></div>
                 <div className="flex gap-4 overflow-hidden">
                     {[...Array(4)].map((_, i) => (
                         <div key={i} className="shrink-0 flex items-center gap-3 bg-white/5 rounded-2xl p-3 w-48 relative overflow-hidden">
@@ -136,7 +136,7 @@ export const SkeletonDetail = () => (
                             <div className="w-10 h-10 rounded-full bg-white/10 shrink-0" />
                             <div className="space-y-1.5 flex-1">
                                 <div className="h-3 w-20 bg-white/10 rounded" />
-                                <div className="h-2 w-12 bg-white/10 rounded opacity-50" />
+                                <div className="h-2 w-12 bg-white/10 rounded-xl opacity-50" />
                             </div>
                         </div>
                     ))}
@@ -163,14 +163,14 @@ export const SkeletonActor = () => (
                             <div className="h-8 w-32 bg-white/5 rounded-full relative overflow-hidden"><Shimmer /></div>
                         </div>
                         <div className="space-y-2 max-w-2xl pt-4">
-                            <div className="h-4 w-full bg-white/5 rounded relative overflow-hidden"><Shimmer /></div>
-                            <div className="h-4 w-full bg-white/5 rounded relative overflow-hidden"><Shimmer /></div>
-                            <div className="h-4 w-2/3 bg-white/5 rounded relative overflow-hidden"><Shimmer /></div>
+                            <div className="h-4 w-full bg-white/5 rounded-xl relative overflow-hidden"><Shimmer /></div>
+                            <div className="h-4 w-full bg-white/5 rounded-xl relative overflow-hidden"><Shimmer /></div>
+                            <div className="h-4 w-2/3 bg-white/5 rounded-xl relative overflow-hidden"><Shimmer /></div>
                         </div>
                     </div>
                 </div>
                 <div className="space-y-6">
-                    <div className="h-8 w-48 bg-white/5 rounded relative overflow-hidden"><Shimmer /></div>
+                    <div className="h-8 w-48 bg-white/5 rounded-xl relative overflow-hidden"><Shimmer /></div>
                     <SkeletonGrid items={10} />
                 </div>
             </div>
@@ -188,7 +188,7 @@ export const SkeletonProfile = () => (
                 <div className="h-10 w-64 mx-auto md:mx-0 bg-white/10 rounded-xl overflow-hidden relative">
                     <Shimmer />
                 </div>
-                <div className="h-5 w-48 mx-auto md:mx-0 bg-white/10 rounded-lg overflow-hidden relative">
+                <div className="h-5 w-48 mx-auto md:mx-0 bg-white/10 rounded-2xl overflow-hidden relative">
                     <Shimmer />
                 </div>
                 <div className="flex flex-wrap justify-center md:justify-start gap-4 pt-2">

@@ -143,8 +143,8 @@ const Detail: React.FC = () => {
 
     const handleShare = async () => {
         const url = window.location.href;
-        const title = movie?.name || 'Lọ Phim';
-        const text = `Watch ${title} on Lọ Phim`;
+        const title = movie?.name || 'CineVault';
+        const text = `Watch ${title} on CineVault`;
 
         if (navigator.share) {
             try {
@@ -192,8 +192,8 @@ const Detail: React.FC = () => {
     if (!movie) return <div className="text-white text-center pt-20">Movie not found</div>;
 
     const seoTitle = `${movie.name} - ${movie.origin_name}`;
-    const seoDesc = movie.content ? movie.content.replace(/<[^>]*>?/gm, '').substring(0, 160) : `Xem phim ${movie.name} vietsub thuyết minh chất lượng cao tại Lọ Phim.`;
-    const seoKeywords = `${movie.name}, ${movie.origin_name}, phim ${movie.name}, lophim, xem phim ${movie.name}`;
+    const seoDesc = movie.content ? movie.content.replace(/<[^>]*>?/gm, '').substring(0, 160) : `Xem phim ${movie.name} vietsub thuyết minh chất lượng cao tại CineVault.`;
+    const seoKeywords = `${movie.name}, ${movie.origin_name}, phim ${movie.name}, cinevault, xem phim ${movie.name}`;
     const seoImage = getImageUrl(movie.thumb_url || movie.poster_url);
 
     const movieSchema = {
@@ -261,10 +261,10 @@ const Detail: React.FC = () => {
                                 isInline={true}
                             />
                         </div>
-                        <div className="bg-[#121212] rounded-2xl border border-white/5 shadow-lg overflow-hidden">
+                        <div className="bg-background rounded-2xl border border-white/5 shadow-lg overflow-hidden">
                             <div className="p-6 md:p-8 flex gap-6 md:gap-8 border-b border-white/5 bg-[#161616]">
                                 <div className="shrink-0 hidden md:block">
-                                    <div className="w-32 lg:w-40 aspect-[2/3] rounded-lg overflow-hidden shadow-xl border border-white/10">
+                                    <div className="w-32 lg:w-40 aspect-[2/3] rounded-2xl overflow-hidden shadow-xl border border-white/10">
                                         <img src={getImageUrl(movie.poster_url)} alt={movie.name} className="w-full h-full object-cover" />
                                     </div>
                                 </div>
@@ -282,18 +282,18 @@ const Detail: React.FC = () => {
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3 shrink-0">
-                                            <button onClick={handleToggleFavorite} className="flex items-center gap-2 bg-[#262626] hover:bg-[#333] px-5 py-3 rounded-lg text-white font-bold transition-colors border border-white/5">
+                                            <button onClick={handleToggleFavorite} className="flex items-center gap-2 bg-[#262626] hover:bg-[#333] px-5 py-3 rounded-2xl text-white font-bold transition-colors border border-white/5">
                                                 <Heart size={18} fill={isFavorite ? "#fff" : "none"} className={isFavorite ? "text-red-500" : ""} />
                                                 {isFavorite ? t('detail_saved') : t('detail_save')}
                                             </button>
-                                            <button onClick={() => setShowPlaylistModal(true)} className="flex items-center gap-2 bg-[#262626] hover:bg-[#333] px-5 py-3 rounded-lg text-white font-bold transition-colors border border-white/5">
+                                            <button onClick={() => setShowPlaylistModal(true)} className="flex items-center gap-2 bg-[#262626] hover:bg-[#333] px-5 py-3 rounded-2xl text-white font-bold transition-colors border border-white/5">
                                                 <ListPlus size={18} /> {t('detail_playlist_add')}
                                             </button>
-                                            <button onClick={handleShare} className="flex items-center gap-2 bg-[#262626] hover:bg-[#333] px-5 py-3 rounded-lg text-white font-bold transition-colors border border-white/5">
+                                            <button onClick={handleShare} className="flex items-center gap-2 bg-[#262626] hover:bg-[#333] px-5 py-3 rounded-2xl text-white font-bold transition-colors border border-white/5">
                                                 <Share2 size={18} />
                                                 {t('detail_share')}
                                             </button>
-                                            <button className="bg-[#262626] hover:bg-[#333] p-3 rounded-lg text-white transition-colors border border-white/5">
+                                            <button className="bg-[#262626] hover:bg-[#333] p-3 rounded-2xl text-white transition-colors border border-white/5">
                                                 <Flag size={18} />
                                             </button>
                                         </div>
@@ -305,12 +305,12 @@ const Detail: React.FC = () => {
                                     </div>
                                 </div >
                             </div >
-                            <div className="p-6 md:p-8 bg-[#121212]">
+                            <div className="p-6 md:p-8 bg-background">
                                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
                                     <div className="flex items-center gap-3">
                                         <div className="w-1.5 h-6 bg-primary rounded-full"></div>
                                         <h3 className="text-xl font-black text-white uppercase tracking-tighter">{t('detail_episodes')}</h3>
-                                        <span className="bg-[#262626] text-gray-400 px-2 py-0.5 rounded text-xs font-bold">{currentEpisodes.length}</span>
+                                        <span className="bg-[#262626] text-gray-400 px-2 py-0.5 rounded-xl text-xs font-bold">{currentEpisodes.length}</span>
                                     </div>
                                     {episodes.length > 1 && (
                                         <div className="flex flex-wrap gap-2">
@@ -318,7 +318,7 @@ const Detail: React.FC = () => {
                                                 <button
                                                     key={idx}
                                                     onClick={() => handleServerChange(idx)}
-                                                    className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all border ${selectedServerIndex === idx ? 'bg-primary border-primary text-black' : 'bg-[#1a1a1a] border-white/5 text-gray-400 hover:text-white'
+                                                    className={`px-3 py-1.5 rounded-2xl text-xs font-black transition-all border ${selectedServerIndex === idx ? 'bg-primary border-primary text-black' : 'bg-[#1a1a1a] border-white/5 text-gray-400 hover:text-white'
                                                         }`}
                                                 >
                                                     {server.server_name.replace('#', '')}
@@ -332,7 +332,7 @@ const Detail: React.FC = () => {
                                         const isActive = selectedEpisode?.data.slug === ep.slug;
                                         const epNum = ep.name.match(/\d+/)?.[0] || (idx + 1).toString().padStart(2, '0');
                                         return (
-                                            <button key={idx} onClick={() => handleEpisodeClick(ep)} className={`h-10 rounded-lg font-bold text-sm transition-all border ${isActive ? 'bg-primary text-black border-primary shadow-[0_0_10px_rgba(243,211,96,0.3)] scale-105 z-10' : 'bg-[#1a1a1a] text-gray-400 border-white/5 hover:bg-[#262626] hover:text-white'}`}>
+                                            <button key={idx} onClick={() => handleEpisodeClick(ep)} className={`h-10 rounded-2xl font-bold text-sm transition-all border ${isActive ? 'bg-primary text-black border-primary shadow-[0_0_10px_rgba(243,211,96,0.3)] scale-105 z-10' : 'bg-[#1a1a1a] text-gray-400 border-white/5 hover:bg-[#262626] hover:text-white'}`}>
                                                 {epNum}
                                             </button>
                                         );
@@ -376,7 +376,7 @@ const Detail: React.FC = () => {
                                                 <div className="h-px bg-white/5" />
                                                 <div className="flex justify-between items-center text-sm">
                                                     <span className="text-gray-500">{t('detail_quality')}</span>
-                                                    <span className="bg-primary/20 text-primary px-2 py-0.5 rounded text-xs font-bold">{movie.quality}</span>
+                                                    <span className="bg-primary/20 text-primary px-2 py-0.5 rounded-xl text-xs font-bold">{movie.quality}</span>
                                                 </div>
                                                 <div className="h-px bg-white/5" />
                                                 <div className="flex justify-between items-center text-sm">
@@ -394,11 +394,11 @@ const Detail: React.FC = () => {
                                 </div>
                             </div>
                         </div >
-                        <div className="bg-[#121212] rounded-2xl p-6 border border-white/5">
+                        <div className="bg-background rounded-2xl p-6 border border-white/5">
                             <div className="flex items-center gap-3 mb-6">
                                 <MessageSquare size={20} className="text-primary" />
                                 <h3 className="text-xl font-bold text-white">Comments</h3>
-                                <span className="bg-white/10 text-xs font-bold px-2 py-1 rounded-md text-gray-300">124</span>
+                                <span className="bg-white/10 text-xs font-bold px-2 py-1 rounded-xl text-gray-300">124</span>
                             </div>
                             <div className="flex gap-4 mb-8">
                                 <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-yellow-600 flex items-center justify-center text-black font-black text-xl shrink-0 shadow-lg">U</div>
@@ -430,22 +430,22 @@ const Detail: React.FC = () => {
                         </div>
                     </div >
                     <div className="xl:col-span-1 space-y-6">
-                        <div className="bg-[#121212] rounded-2xl p-5 border border-white/5 sticky top-36">
+                        <div className="bg-background rounded-2xl p-5 border border-white/5 sticky top-36">
                             <h3 className="text-lg font-bold text-white mb-5 border-l-4 border-primary pl-3 flex items-center justify-between">
                                 <span>{t('detail_more_like_this')}</span>
-                                <span className="text-[10px] bg-primary/20 text-primary px-2 py-0.5 rounded uppercase tracking-wider">For You</span>
+                                <span className="text-[10px] bg-primary/20 text-primary px-2 py-0.5 rounded-xl uppercase tracking-wider">For You</span>
                             </h3>
                             <div className="flex flex-col gap-4">
                                 {recommendations.slice(0, 8).map(rec => (
                                     <Link to={`/movie/${rec.slug}`} key={rec._id} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex gap-3 group hover:bg-white/5 p-2 -mx-2 rounded-xl transition-colors">
-                                        <div className="w-24 aspect-[2/3] rounded-lg overflow-hidden shrink-0 relative shadow-lg">
+                                        <div className="w-24 aspect-[2/3] rounded-2xl overflow-hidden shrink-0 relative shadow-lg">
                                             <img src={getImageUrl(rec.poster_url)} alt={rec.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                                             <div className="absolute top-1 left-1 flex flex-col gap-1 pointer-events-none">
-                                                <div className="bg-black/80 text-primary text-[8px] font-black px-1.5 py-0.5 rounded backdrop-blur-sm shadow-md uppercase">
+                                                <div className="bg-black/80 text-primary text-[8px] font-black px-1.5 py-0.5 rounded-xl backdrop-blur-sm shadow-md uppercase">
                                                     {rec.quality || 'HD'}
                                                 </div>
                                                 {(rec.lang?.toLowerCase().includes('thuyết minh') || rec.lang?.toLowerCase().includes('dub')) && (
-                                                    <div className="bg-[#E50914] text-white text-[7px] font-black px-1 py-0.5 rounded shadow-md uppercase border border-white/10">
+                                                    <div className="bg-[#E50914] text-white text-[7px] font-black px-1 py-0.5 rounded-xl shadow-md uppercase border border-white/10">
                                                         TM
                                                     </div>
                                                 )}
@@ -484,8 +484,8 @@ const Detail: React.FC = () => {
                         </div>
                     </div>
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-[#121212]/40 to-transparent" />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#121212] via-[#121212]/30 to-transparent hidden md:block" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A] via-[#0F172A]/40 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#0F172A] via-[#0F172A]/30 to-transparent hidden md:block" />
                 <div className="absolute top-0 left-0 right-0 px-4 pb-4 flex justify-between items-center z-20 pt-[calc(env(safe-area-inset-top)+0.5rem)] md:pt-24 md:px-8">
                     <BackButton />
                     <div className="flex gap-2.5">
@@ -548,11 +548,11 @@ const Detail: React.FC = () => {
 
                                     {/* Poster Badges */}
                                     <div className="absolute top-3 left-3 flex flex-col gap-2 pointer-events-none">
-                                        <div className="bg-primary text-black text-[10px] md:text-xs font-black px-2.5 py-1 rounded shadow-lg uppercase backdrop-blur-sm">
+                                        <div className="bg-primary text-black text-[10px] md:text-xs font-black px-2.5 py-1 rounded-xl shadow-lg uppercase backdrop-blur-sm">
                                             {movie.quality || 'HD'}
                                         </div>
                                         {hasDub && (
-                                            <div className="bg-[#E50914] text-white text-[10px] md:text-xs font-black px-2.5 py-1 rounded shadow-lg uppercase backdrop-blur-sm border border-white/10">
+                                            <div className="bg-[#E50914] text-white text-[10px] md:text-xs font-black px-2.5 py-1 rounded-xl shadow-lg uppercase backdrop-blur-sm border border-white/10">
                                                 Thuyết Minh
                                             </div>
                                         )}
@@ -570,13 +570,13 @@ const Detail: React.FC = () => {
                                 <h2 className="text-sm md:text-xl text-gray-400 font-medium mb-5">{movie.origin_name}</h2>
                                 <div className="flex flex-wrap items-center gap-2.5 mb-5">
                                     {voteAverage && Number(voteAverage) > 0 && (
-                                        <span className="bg-black/40 border border-[#F5C518]/50 text-[#F5C518] text-[10px] md:text-xs font-bold px-2.5 py-1 rounded-md flex items-center gap-1 backdrop-blur-md">
+                                        <span className="bg-black/40 border border-[#F5C518]/50 text-[#F5C518] text-[10px] md:text-xs font-bold px-2.5 py-1 rounded-xl flex items-center gap-1 backdrop-blur-md">
                                             <Star size={12} fill="currentColor" /> {voteAverage}
                                         </span>
                                     )}
-                                    <span className="bg-surface border border-white/10 text-white text-[10px] md:text-xs font-bold px-2.5 py-1 rounded-md backdrop-blur-md">{movie.year}</span>
-                                    <span className="bg-primary text-black text-[10px] md:text-xs font-bold px-2.5 py-1 rounded-md">{movie.quality}</span>
-                                    <span className="bg-primary/20 border border-primary/20 text-primary text-[10px] md:text-xs font-bold px-2.5 py-1 rounded-md uppercase backdrop-blur-md">{movie.lang}</span>
+                                    <span className="bg-surface border border-white/10 text-white text-[10px] md:text-xs font-bold px-2.5 py-1 rounded-xl backdrop-blur-md">{movie.year}</span>
+                                    <span className="bg-primary text-black text-[10px] md:text-xs font-bold px-2.5 py-1 rounded-xl">{movie.quality}</span>
+                                    <span className="bg-primary/20 border border-primary/20 text-primary text-[10px] md:text-xs font-bold px-2.5 py-1 rounded-xl uppercase backdrop-blur-md">{movie.lang}</span>
                                     {movie.time && <span className="text-gray-400 text-[11px] md:text-sm flex items-center gap-1 ml-1"><Clock size={14} /> {movie.time}</span>}
                                 </div>
                                 <div className="flex flex-col gap-3 mb-8">
@@ -643,7 +643,7 @@ const Detail: React.FC = () => {
                                                     const isWatched = lastEpisodeSlug === ep.slug;
                                                     const isPlaying = selectedEpisode?.data.slug === ep.slug;
                                                     return (
-                                                        <button key={idx} onClick={() => handleEpisodeClick(ep)} className={`border rounded-lg py-2.5 px-1.5 text-center transition-all relative overflow-hidden group ${isPlaying ? 'bg-primary border-primary text-black' : isWatched ? 'bg-primary/20 border-primary text-primary' : 'bg-surface hover:bg-white/10 border-white/5 text-gray-400 hover:text-white'}`}>
+                                                        <button key={idx} onClick={() => handleEpisodeClick(ep)} className={`border rounded-2xl py-2.5 px-1.5 text-center transition-all relative overflow-hidden group ${isPlaying ? 'bg-primary border-primary text-black' : isWatched ? 'bg-primary/20 border-primary text-primary' : 'bg-surface hover:bg-white/10 border-white/5 text-gray-400 hover:text-white'}`}>
                                                             <span className="text-xs md:text-sm font-black">{ep.name}</span>
                                                             {isWatched && !isPlaying && <div className="absolute bottom-0 left-0 h-0.5 bg-primary w-full" />}
                                                         </button>

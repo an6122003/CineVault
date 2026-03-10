@@ -248,16 +248,16 @@ const Home: React.FC = () => {
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "name": "Lọ Phim",
-    "url": "https://lophim.online/",
-    "description": "Lọ Phim - Xem phim chất lượng cao với giao diện Lọ Phim đặc trưng. Thưởng thức kho phim khổng lồ, đa dạng thể loại."
+    "name": "CineVault",
+    "url": "https://cinevault.online/",
+    "description": "CineVault - Xem phim chất lượng cao với giao diện CineVault đặc trưng. Thưởng thức kho phim khổng lồ, đa dạng thể loại."
   };
 
   return (
-    <div className="bg-[#0a0a0a] min-h-screen flex flex-col relative overflow-hidden">
+    <div className="bg-background min-h-screen flex flex-col relative overflow-hidden">
       <SEO
         title={t('nav_home')}
-        description="Lọ Phim - Nhanh hơn, Mượt hơn, Nét hơn. Trang web xem phim vietsub, phim chiếu rạp, phim bộ, phim lẻ, phim hành động, phim tâm lý, lophim."
+        description="CineVault - A Modern Web Application Showcase. Demonstrating advanced React patterns, custom UI frameworks, and seamless UX."
         schema={websiteSchema}
       />
       {/* Cinematic Dynamic Backdrop */}
@@ -268,7 +268,7 @@ const Home: React.FC = () => {
             backgroundImage: activeMovie ? `url(${getImageUrl(activeMovie.poster_url || activeMovie.thumb_url)})` : 'none'
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/50 via-[#0a0a0a]/80 to-[#0a0a0a]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0F172A]/50 via-[#0F172A]/80 to-[#0F172A]" />
       </div>
 
       {showOnboarding && (
@@ -404,7 +404,7 @@ const Home: React.FC = () => {
                       <div className="absolute inset-0 flex items-center px-12 md:px-20 z-20 pointer-events-none">
                         <div className={`max-w-2xl space-y-6 transition-all duration-700 delay-300 ${isActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
                           <div className="flex items-center gap-3">
-                            <span className="bg-primary text-black text-[10px] font-black px-3 py-1 rounded-md uppercase tracking-wider">FEATURED</span>
+                            <span className="bg-primary text-black text-[10px] font-black px-3 py-1 rounded-xl uppercase tracking-wider">FEATURED</span>
                             <span className="text-gray-400 font-bold">{movie.year}</span>
                             {isPlaying && (
                               <button onClick={(e) => { e.preventDefault(); setIsMuted(!isMuted); }} className="bg-white/10 p-2 rounded-full hover:bg-white/20 transition-colors pointer-events-auto backdrop-blur-md border border-white/10">
@@ -495,8 +495,8 @@ const Home: React.FC = () => {
                   subtitle={forYouSubtitle}
                   headerAction={
                     <div className="flex items-center gap-2">
-                      <span className="bg-primary/20 text-primary text-[10px] font-black px-2 py-0.5 rounded border border-primary/20">AI PICK</span>
-                      <button onClick={() => setShowOnboarding(true)} className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-primary"><Edit2 size={16} /></button>
+                      <span className="bg-primary/20 text-primary text-[10px] font-black px-2 py-0.5 rounded-xl border border-primary/20">AI PICK</span>
+                      <button onClick={() => setShowOnboarding(true)} className="p-1.5 rounded-2xl bg-white/5 hover:bg-white/10 text-primary"><Edit2 size={16} /></button>
                     </div>
                   }
                 />

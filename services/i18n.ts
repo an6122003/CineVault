@@ -67,7 +67,7 @@ const translations = {
     search_placeholder: "Search for movies, tv shows...",
     search_no_results: "No results found for",
 
-    login_welcome: "Welcome to Lọ Phim",
+    login_welcome: "Welcome to CineVault",
     login_subtitle: "Your personal streaming sanctuary.",
     login_account: "Account",
     login_password: "Password",
@@ -164,7 +164,7 @@ const translations = {
     search_placeholder: "Tìm tên phim, chương trình...",
     search_no_results: "Không tìm thấy kết quả cho",
 
-    login_welcome: "Chào mừng đến Lọ Phim",
+    login_welcome: "Chào mừng đến CineVault",
     login_subtitle: "Không gian giải trí của riêng bạn.",
     login_account: "Tài khoản",
     login_password: "Mật khẩu",

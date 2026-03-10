@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.lophim.app',
-  appName: 'LoPhim',
+  appId: 'com.cinevault.app',
+  appName: 'CineVault',
   webDir: 'dist'
 };
 

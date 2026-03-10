@@ -76,7 +76,7 @@ export const subtitleService = {
       // Remove index numbers (lines that are just digits followed by newline)
       // This is a simple heuristic; strictly speaking, we should ensure it precedes a timestamp
       // but this usually works well for standard SRT files.
-      // We look for a line containing only digits, surrounded by newlines.
+      // We look for a line containing only digits, surrounded-xl by newlines.
       .replace(/\n\d+\n/g, '\n')
       .replace(/^\d+\n/g, ''); 
 

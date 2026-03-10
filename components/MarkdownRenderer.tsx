@@ -29,7 +29,7 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) => {
                     const match = /language-(\w+)/.exec(className || '')
                     const inline = !match;
                     return inline ? (
-                        <code className="bg-black/50 text-white px-1.5 py-0.5 rounded text-sm font-mono" {...rest}>
+                        <code className="bg-black/50 text-white px-1.5 py-0.5 rounded-xl text-sm font-mono" {...rest}>
                             {children}
                         </code>
                     ) : (

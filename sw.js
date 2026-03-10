@@ -1,9 +1,9 @@
-const CACHE_NAME = 'lophim-v10';
+const CACHE_NAME = 'cinevault-v1';
 const urlsToCache = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/Assets/logo-no-text.webp'
+  '/Assets/logo.png'
 ];
 
 // Install SW

@@ -9,20 +9,20 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Lọ Phim" />
+  <meta name="apple-mobile-web-app-title" content="CineVault" />
   <meta name="description"
-    content="Lọ Phim - Xem phim chất lượng cao với giao diện Lọ Phim đặc trưng. Phim hay vãi lọ!" />
+    content="CineVault - A Front-End Demo Showcase Project" />
 
   <!-- Prevent aggressive caching of the entry point -->
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
 
-  <title>Lọ Phim - Phim Hay Vãi Lọ</title>
+  <title>CineVault</title>
   <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" type="image/x-icon" href="/Assets/icon.ico" />
-  <link rel="shortcut icon" type="image/x-icon" href="/Assets/icon.ico" />
-  <link rel="apple-touch-icon" href="/Assets/logo-no-text.webp" />
+  <link rel="icon" type="image/png" href="/Assets/icon.png" />
+  <link rel="shortcut icon" type="image/png" href="/Assets/icon.png" />
+  <link rel="apple-touch-icon" href="/Assets/logo.png" />
   <script>
     window.addEventListener('error', function (e) {
       document.body.innerHTML += '<div style="background:white;color:red;z-index:99999;position:fixed;top:0;left:0;padding:20px;width:100vw;height:100vh;overflow:auto;word-wrap:break-word;">' + e.message + '<br>' + e.filename + ':' + e.lineno + '<br><pre>' + (e.error ? e.error.stack : '') + '</pre></div>';
@@ -35,18 +35,18 @@
       theme: {
         extend: {
           colors: {
-            background: '#0a0a0a',
-            surface: '#1a1a1a',
-            'surface-light': '#252525',
-            primary: '#FFD700',
-            'primary-dark': '#E6C200',
-            'primary-light': '#FFE44D',
-            secondary: '#A1A1AA',
+            background: '#0F172A',
+            surface: '#1E293B',
+            'surface-light': '#334155',
+            primary: '#10B981',
+            'primary-dark': '#059669',
+            'primary-light': '#34D399',
+            secondary: '#94A3B8',
             accent: '#FF6B6B',
-            'accent-blue': '#4A9EFF',
+            'accent-blue': '#3B82F6',
           },
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
+            sans: ['Outfit', 'sans-serif'],
           },
           backgroundImage: {
             'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
@@ -87,10 +87,10 @@
       }
     };
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     html {
-      background-color: #0a0a0a;
+      background-color: #0F172A;
       scroll-behavior: smooth;
       height: 100%;
     }
@@ -99,8 +99,8 @@
       min-height: 100vh;
       min-height: 100dvh;
       width: 100%;
-      color: white;
-      background-color: #0a0a0a;
+      color: #F8FAFC;
+      background-color: #0F172A;
       -webkit-tap-highlight-color: transparent;
       overflow-y: auto;
       overflow-x: hidden;
@@ -152,10 +152,10 @@
       height: 8px;
       width: 8px;
       border-radius: 50%;
-      background: #FFD700;
+      background: #10B981;
       cursor: pointer;
       margin-top: -3px;
-      border: 1px solid #0a0a0a;
+      border: 1px solid #0F172A;
       box-shadow: 0 0 3px rgba(0, 0, 0, 0.5);
     }
 
@@ -164,7 +164,7 @@
         height: 16px;
         width: 16px;
         margin-top: -6px;
-        border: 2px solid #0a0a0a;
+        border: 2px solid #0F172A;
       }
     }
 
@@ -183,7 +183,7 @@
 
     /* Spatial Navigation Focus Outline for TV remotes and Keyboards */
     :focus-visible {
-      outline: 4px solid #F3D360 !important;
+      outline: 4px solid #10B981 !important;
       outline-offset: 4px !important;
       border-radius: 8px !important;
       z-index: 100;
@@ -265,7 +265,7 @@
     html.tv-mode a:focus-visible,
     html.tv-mode button:focus-visible,
     html.tv-mode :focus {
-      outline: 4px solid #F3D360 !important;
+      outline: 4px solid #10B981 !important;
       outline-offset: -2px !important;
       border-radius: 8px !important;
       position: relative;

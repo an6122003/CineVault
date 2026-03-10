@@ -54,7 +54,7 @@ const UpdatePassword: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#121212] flex flex-col items-center justify-center px-6 relative overflow-hidden animate-fade-in">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6 relative overflow-hidden animate-fade-in">
       <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/10 rounded-full blur-[100px]" />
       
       <div className="z-10 w-full max-w-sm flex flex-col items-center">
@@ -88,7 +88,7 @@ const UpdatePassword: React.FC = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter new password"
-                    className="w-full bg-[#1E1E1E] text-white pl-12 pr-6 py-4 rounded-2xl outline-none border border-white/5 focus:border-primary/50 transition-all placeholder:text-gray-600 text-sm font-bold shadow-xl"
+                    className="w-full bg-surface text-white pl-12 pr-6 py-4 rounded-2xl outline-none border border-white/5 focus:border-primary/50 transition-all placeholder:text-gray-600 text-sm font-bold shadow-xl"
                     autoFocus
                     required
                     />
@@ -104,7 +104,7 @@ const UpdatePassword: React.FC = () => {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Confirm new password"
-                    className="w-full bg-[#1E1E1E] text-white pl-12 pr-6 py-4 rounded-2xl outline-none border border-white/5 focus:border-primary/50 transition-all placeholder:text-gray-600 text-sm font-bold shadow-xl"
+                    className="w-full bg-surface text-white pl-12 pr-6 py-4 rounded-2xl outline-none border border-white/5 focus:border-primary/50 transition-all placeholder:text-gray-600 text-sm font-bold shadow-xl"
                     required
                     />
                 </div>
