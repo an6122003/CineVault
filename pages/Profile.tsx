@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { LogOut, Clock, Film, List, Settings as SettingsIcon, Plus, ChevronLeft, Info, ChevronRight, Activity, Trash2, Cloud, RefreshCw, AlertCircle, Heart, Key, Download, Bookmark, History, Star, HelpCircle, Bell, User, CheckCircle2, X, MessageSquare } from 'lucide-react';
 import { storageService, UserProfile, UserPreferences } from '../services/storageService';
 import { t } from '../services/i18n';
@@ -16,6 +16,7 @@ import TasteProfileModal from '../components/TasteProfileModal';
 import FeedbackModal from '../components/FeedbackModal';
 import MarkdownRenderer from '../components/MarkdownRenderer';
 import { supabase } from '../services/supabaseClient';
+import SEO from '../components/SEO';
 
 // Sub-view type for the menu
 type SubView = null | 'watchlist' | 'history' | 'downloads' | 'notifications' | 'help' | 'playlists' | 'playlist-detail';
@@ -281,10 +282,10 @@ const Profile: React.FC = () => {
                         </div>
                       </div>
 
-                      <a href="/#/changelog" className="inline-flex items-center gap-2 mb-6 px-4 py-2.5 rounded-lg bg-gradient-to-br from-blue-500/10 to-teal-400/5 border border-blue-500/10 text-blue-400 text-[13px] font-semibold transition-all hover:bg-gradient-to-br hover:from-blue-500/15 hover:to-teal-400/10 hover:border-blue-500/20 hover:-translate-y-px">
+                      <Link to="/changelog" className="inline-flex items-center gap-2 mb-6 px-4 py-2.5 rounded-lg bg-gradient-to-br from-blue-500/10 to-teal-400/5 border border-blue-500/10 text-blue-400 text-[13px] font-semibold transition-all hover:bg-gradient-to-br hover:from-blue-500/15 hover:to-teal-400/10 hover:border-blue-500/20 hover:-translate-y-px">
                         Xem chi tiết toàn bộ Lịch sử cập nhật
                         <ChevronRight size={14} />
-                      </a>
+                      </Link>
 
                       {/* Reload Instructions */}
                       <div className="p-5 rounded-[14px] bg-gradient-to-br from-[#F0C850]/5 to-[#F0C850]/[0.01] border border-[#F0C850]/10">
@@ -447,6 +448,7 @@ const Profile: React.FC = () => {
   // ----- MAIN PROFILE VIEW -----
   return (
     <div className="bg-[#0a0a0a] min-h-screen flex flex-col">
+      <SEO title={`${user.name} - Hồ sơ cá nhân`} description={`Hồ sơ cá nhân và danh sách xem phim của ${user.name} trên Lọ Phim.`} />
       <Navigation showTopNav={false} />
 
       <div className="flex-1 pb-24 pt-0 md:pt-24 animate-fade-in">
@@ -754,7 +756,7 @@ const HistoryListItem: React.FC<HistoryListItemProps> = ({ item, onRemove }) => 
 
   return (
     <div className="flex gap-3 bg-[#1a1a1a]/60 rounded-xl p-3 border border-white/5 hover:border-primary/20 transition-colors relative group">
-      <a href={`/#/movie/${item.movie.slug}`} className="flex-1 flex gap-3 min-w-0">
+      <Link to={`/movie/${item.movie.slug}`} className="flex-1 flex gap-3 min-w-0">
         <div className="relative w-24 h-14 rounded-lg overflow-hidden shrink-0 bg-surface">
           <img src={getImageUrl(item.movie.poster_url || item.movie.thumb_url)} alt={item.movie.name} className="w-full h-full object-cover opacity-80" />
 
@@ -779,7 +781,7 @@ const HistoryListItem: React.FC<HistoryListItemProps> = ({ item, onRemove }) => 
           <p className="text-gray-500 text-xs truncate">{item.episode.name}</p>
           <p className="text-gray-600 text-[11px] mt-1">{timeAgo} • {progress}% đã xem</p>
         </div>
-      </a>
+      </Link>
     </div>
   );
 };

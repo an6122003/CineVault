@@ -8,9 +8,20 @@ const Changelog: React.FC = () => {
 
     const versions = [
         {
-            version: 'v1.2.1',
+            version: 'v1.3.0',
             date: 'March 2026',
             tag: 'Latest',
+            changes: [
+                { type: 'feat', text: 'Implement SEO Optimization Engine with dynamic meta tags, JSON-LD Schema, and OG tags', icon: <Sparkles size={16} className="text-primary" /> },
+                { type: 'feat', text: 'Introduce Node.js Bot-Detection SSR Pre-rendering for instant search engine indexing', icon: <Rocket size={16} className="text-green-400" /> },
+                { type: 'feat', text: 'Dynamic Router hybrid architecture (BrowserRouter for Web, HashRouter for Mobile App)', icon: <Sparkles size={16} className="text-primary" /> },
+                { type: 'feat', text: 'Enhanced search discoverability with robots.txt, optimized sitemap, and rich SEO keywords', icon: <Sparkles size={16} className="text-primary" /> },
+            ]
+        },
+        {
+            version: 'v1.2.1',
+            date: 'March 2026',
+            tag: '',
             changes: [
                 { type: 'fix', text: 'Fix announcement images being cropped on home popup and profile page', icon: <Bug size={16} className="text-red-400" /> },
                 { type: 'feat', text: 'Add ability to click outside to close the announcement popup', icon: <Sparkles size={16} className="text-primary" /> },
