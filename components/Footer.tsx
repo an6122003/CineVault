@@ -51,14 +51,19 @@ const Footer: React.FC = () => {
                </p>
             </div>
          </div>
-         <div className="max-w-7xl mx-auto mt-12 pt-8 border-t border-white/5 text-center text-xs text-gray-600 flex flex-col md:flex-row justify-between items-center">
+         <div className="max-w-7xl mx-auto mt-8 px-4 md:px-0">
+            <p className="text-[10px] sm:text-xs text-gray-500/40 text-justify leading-relaxed">
+               Lọ Phim - Xem phim online vietsub, thuyết minh miễn phí chất lượng cao. Nơi thay thế hoàn hảo cho phimmoi, motphim, xem phim siêu mượt không giật lag. Khám phá kho ro phim, lophim lớn nhất được cập nhật liên tục mỗi ngày với các thể loại phim han, phim trung, phim viet, phim chiếu rạp, phim bộ và phim lẻ đặc sắc nhất. Trải nghiệm xem phim hay vãi lọ trên mọi thiết bị.
+            </p>
+         </div>
+         <div className="max-w-7xl mx-auto mt-6 pt-6 border-t border-white/5 text-center text-[10px] md:text-xs text-gray-600 flex flex-col md:flex-row justify-between items-center">
             <span>&copy; {new Date().getFullYear()} Lọ Phim. All rights reserved.</span>
             <div className="flex items-center gap-1 mt-2 md:mt-0">
                <Shield size={12} />
                <span>Secure Content Indexing</span>
             </div>
          </div>
-      </footer>
+      </footer >
    );
 };
 

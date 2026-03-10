@@ -16,6 +16,7 @@ import { SkeletonHero, SkeletonRow } from '../components/Skeleton';
 import TasteProfileModal from '../components/TasteProfileModal';
 import MarkdownRenderer from '../components/MarkdownRenderer';
 import AnnouncementModal from '../components/AnnouncementModal';
+import SEO from '../components/SEO';
 
 // Helper to extract YouTube ID
 const getYoutubeId = (url: string) => {
@@ -244,8 +245,21 @@ const Home: React.FC = () => {
 
   const activeMovie = featuredMovies.find(m => m.slug === activeSlug);
 
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Lọ Phim",
+    "url": "https://lophim.online/",
+    "description": "Lọ Phim - Xem phim chất lượng cao với giao diện Lọ Phim đặc trưng. Thưởng thức kho phim khổng lồ, đa dạng thể loại."
+  };
+
   return (
     <div className="bg-[#0a0a0a] min-h-screen flex flex-col relative overflow-hidden">
+      <SEO
+        title={t('nav_home')}
+        description="Lọ Phim - Nhanh hơn, Mượt hơn, Nét hơn. Trang web xem phim vietsub, phim chiếu rạp, phim bộ, phim lẻ, phim hành động, phim tâm lý, lophim."
+        schema={websiteSchema}
+      />
       {/* Cinematic Dynamic Backdrop */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div

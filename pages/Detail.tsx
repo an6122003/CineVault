@@ -12,6 +12,7 @@ import Navigation from '../components/Navigation';
 import Footer from '../components/Footer';
 import { SkeletonDetail, SkeletonRow } from '../components/Skeleton';
 import BackButton from '../components/BackButton';
+import SEO from '../components/SEO';
 
 // Helper to extract YouTube ID
 const getYoutubeId = (url: string) => {
@@ -190,6 +191,23 @@ const Detail: React.FC = () => {
 
     if (!movie) return <div className="text-white text-center pt-20">Movie not found</div>;
 
+    const seoTitle = `${movie.name} - ${movie.origin_name}`;
+    const seoDesc = movie.content ? movie.content.replace(/<[^>]*>?/gm, '').substring(0, 160) : `Xem phim ${movie.name} vietsub thuyết minh chất lượng cao tại Lọ Phim.`;
+    const seoKeywords = `${movie.name}, ${movie.origin_name}, phim ${movie.name}, lophim, xem phim ${movie.name}`;
+    const seoImage = getImageUrl(movie.thumb_url || movie.poster_url);
+
+    const movieSchema = {
+        "@context": "https://schema.org",
+        "@type": movie.type === 'single' ? "Movie" : "TVSeries",
+        "name": movie.name,
+        "alternateName": movie.origin_name,
+        "image": seoImage,
+        "description": seoDesc,
+        "dateCreated": movie.year,
+        "director": movie.director?.map(d => ({ "@type": "Person", "name": d })),
+        "actor": movie.actor?.map(a => ({ "@type": "Person", "name": a }))
+    };
+
 
     const history = storageService.getWatchProgress(movie.slug);
     const lastEpisodeSlug = history?.episode?.slug;
@@ -225,6 +243,7 @@ const Detail: React.FC = () => {
 
         return (
             <div className="bg-[#0f0f0f] min-h-screen flex flex-col font-sans">
+                <SEO title={seoTitle} description={seoDesc} keywords={seoKeywords} image={seoImage} type="video.movie" schema={movieSchema} />
                 <Navigation showTopNav={true} />
                 {showPlaylistModal && movie && (
                     <AddToPlaylistModal movie={movie} onClose={() => setShowPlaylistModal(false)} />
@@ -492,6 +511,7 @@ const Detail: React.FC = () => {
 
     return (
         <div className="bg-background min-h-screen flex flex-col">
+            <SEO title={seoTitle} description={seoDesc} keywords={seoKeywords} image={seoImage} type="video.movie" schema={movieSchema} />
             <Navigation showTopNav={false} />
             {/* Toast Notification */}
             {toast && (

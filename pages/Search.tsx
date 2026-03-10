@@ -10,6 +10,7 @@ import Footer from '../components/Footer';
 import BackButton from '../components/BackButton';
 import { storageService } from '../services/storageService';
 import { SkeletonGrid } from '../components/Skeleton';
+import SEO from '../components/SEO';
 
 const Search: React.FC = () => {
   const navigate = useNavigate();
@@ -94,6 +95,7 @@ const Search: React.FC = () => {
 
   return (
     <div className="bg-background min-h-screen flex flex-col">
+      <SEO title={query ? `Tìm kiếm: ${query}` : t('search_title')} description={t('search_placeholder')} />
       <Navigation showTopNav={false} />
 
       <div className="flex-1 pb-24 px-4 pt-[env(safe-area-inset-top)] md:pt-24 animate-fade-in">

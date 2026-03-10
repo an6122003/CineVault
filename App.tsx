@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { HashRouter as Router, Routes, Route, useNavigate, useLocation, Navigate, Outlet } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Routes, Route, useNavigate, useLocation, Navigate, Outlet } from 'react-router-dom';
 import Home from './pages/Home';
 import Detail from './pages/Detail';
 import Search from './pages/Search';
@@ -20,6 +20,9 @@ import { ScreenOrientation } from '@capacitor/screen-orientation';
 import { Capacitor } from '@capacitor/core';
 import { Chromecast } from '@caprockapps/capacitor-chromecast';
 import 'spatial-navigation-polyfill';
+
+// Native apps require HashRouter to work with file:// protocol, Web uses BrowserRouter for SEO & SSR
+const Router = Capacitor.isNativePlatform() ? HashRouter : BrowserRouter;
 
 // Component to protect routes that require authentication
 const ProtectedLayout = () => {

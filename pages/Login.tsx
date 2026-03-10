@@ -4,6 +4,7 @@ import { storageService } from '../services/storageService';
 import { CATEGORIES } from '../services/movieService';
 import { t } from '../services/i18n';
 import { Lock, Mail, AlertCircle, User, ChevronRight, ArrowLeft, CheckCircle, Globe } from 'lucide-react';
+import SEO from '../components/SEO';
 
 const Login: React.FC = () => {
   const [step, setStep] = useState<'login' | 'forgot_password'>('login');
@@ -87,6 +88,7 @@ const Login: React.FC = () => {
   if (step === 'forgot_password') {
     return (
       <div className="min-h-screen bg-[#121212] flex flex-col items-center justify-center px-6 relative overflow-hidden animate-fade-in">
+        <SEO title="Quên mật khẩu" description="Khôi phục tài khoản Lọ Phim của bạn." />
         <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/10 rounded-full blur-[100px]" />
 
         <button
@@ -153,6 +155,7 @@ const Login: React.FC = () => {
   // --- RENDER: LOGIN ---
   return (
     <div className="min-h-screen bg-[#121212] flex flex-col items-center justify-center px-6 relative overflow-hidden animate-fade-in">
+      <SEO title="Đăng nhập Lọ Phim" description="Đăng nhập vào không gian giải trí của riêng bạn tại Lọ Phim." />
       <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/10 rounded-full blur-[100px]" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-blue-500/10 rounded-full blur-[100px]" />
 
