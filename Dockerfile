@@ -22,7 +22,7 @@ WORKDIR /app
 
 # Copy built files from builder
 COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/Assets ./Assets
+
 COPY --from=builder /app/manifest.json ./manifest.json
 COPY --from=builder /app/sw.js ./sw.js
 COPY --from=builder /app/server.cjs ./server.cjs

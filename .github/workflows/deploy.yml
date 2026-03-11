@@ -72,7 +72,8 @@ jobs:
       - name: Show deployment URL
         run: |
           echo "🚀 Deployment successful!"
-          echo "🌐 URL: https://copy-of-lophim-992048344876.us-west1.run.app"
+          SERVICE_URL=$(gcloud run services describe ${{ env.SERVICE_NAME }} --platform managed --region ${{ env.REGION }} --format 'value(status.url)')
+          echo "🌐 URL: $SERVICE_URL"
           echo "✅ Test Assets:"
-          echo "   https://copy-of-lophim-992048344876.us-west1.run.app/Assets/logo-no-text.webp"
-          echo "   https://copy-of-lophim-992048344876.us-west1.run.app/Assets/icon.ico"
+          echo "   $SERVICE_URL/Assets/logo.png"
+          echo "   $SERVICE_URL/Assets/icon.png"

@@ -157,8 +157,8 @@ const server = http.createServer((req, res) => {
                                     const json = JSON.parse(data);
                                     if (json.status && json.movie) {
                                         const movie = json.movie;
-                                        const title = `${movie.name} - ${movie.origin_name} - Lọ Phim`;
-                                        const description = movie.content ? movie.content.replace(/<[^>]*>?/gm, '').substring(0, 160).replace(/"/g, '&quot;') : `Xem phim ${movie.name} vietsub thuyết minh chất lượng cao tại Lọ Phim.`;
+                                        const title = `${movie.name} - ${movie.origin_name} - CineVault`;
+                                        const description = movie.content ? movie.content.replace(/<[^>]*>?/gm, '').substring(0, 160).replace(/"/g, '&quot;') : `View ${movie.name} with premium UI/UX at CineVault.`;
                                         const image = movie.thumb_url || movie.poster_url || '';
 
                                         const metaTags = `
